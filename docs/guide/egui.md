@@ -43,12 +43,12 @@ The function starts from `Visuals::dark()` or `Visuals::light()` based on the th
 | `bg.base`          | `panel_fill`, `widgets.noninteractive.bg_fill`                     |
 | `bg.panel`         | `window_fill`, `widgets.inactive.bg_fill`                          |
 | `bg.highlight`     | `faint_bg_color`, `widgets.hovered.bg_fill`                        |
-| `bg.code`          | `code_bg_color`                                                    |
+| `bg.code`          | `code.bg_color`                                                    |
 | `bg.selection`     | `selection.bg_fill`, `widgets.active.bg_fill`                      |
-| `text.primary`     | `widgets.open.fg_stroke`                                           |
+| `text.primary`     | `widgets.noninteractive.fg_stroke` (plain labels), `widgets.open.fg_stroke` |
 | `bg.base` ±0.5     | `extreme_bg_color` (darkened for dark themes, lightened for light)  |
 | `text.secondary`   | `widgets.inactive.fg_stroke`                                       |
-| `text.muted`       | `widgets.noninteractive.fg_stroke`                                 |
+| `text.muted`       | `weak_text_color`                                                  |
 | `accent.primary`   | `hyperlink_color`, `selection.stroke`, `widgets.hovered.fg_stroke` |
 | `accent.secondary` | `widgets.open.bg_stroke`                                           |
 | `border.focused`   | `widgets.hovered.bg_stroke`                                        |
@@ -62,7 +62,7 @@ Each widget state uses a different layer of the theme:
 
 | Widget State   | Background     | Foreground       | Border             |
 | -------------- | -------------- | ---------------- | ------------------ |
-| Noninteractive | `bg.base`      | `text.muted`     | `border.unfocused` |
+| Noninteractive | `bg.base`      | `text.primary`   | `border.unfocused` |
 | Inactive       | `bg.panel`     | `text.secondary` | `border.unfocused` |
 | Hovered        | `bg.highlight` | `accent.primary` | `border.focused`   |
 | Active         | `bg.selection` | `accent.primary` | `accent.primary`   |
