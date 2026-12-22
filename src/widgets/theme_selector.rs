@@ -46,7 +46,7 @@ pub enum ThemeSelectorAction {
     Navigate,
     /// Enter pressed — theme confirmed. Contains the theme's kebab-case ID.
     Select(String),
-    /// Esc pressed — original theme restored.
+    /// Esc pressed: original theme restored.
     Cancel,
     /// Filter text changed — list recomputed.
     FilterChanged,
@@ -79,68 +79,114 @@ pub struct ThemeSelectorState {
 }
 
 impl ThemeSelectorState {
-    /// Create a new selector state, populating from all available themes.
+    /// Create a selector over every builtin and discovered theme.
     ///
-    /// Themes are sorted dark-first, then alphabetically within each variant.
-    /// All themes are pre-loaded into memory for instant preview.
+    /// A user theme file that fails to load is left out of the list.
     pub fn new() -> Self {
-        let mut themes = list_available_themes();
+        Self::from_entries(
+            list_available_themes()
+                .into_iter()
+                .filter_map(|info| info.load().map(|theme| (info, theme)))
+                .collect(),
+        )
+    }
 
-        // Sort: dark themes first, then alphabetically by display name
-        themes.sort_by(|a, b| {
-            let variant_ord = match (&a.variant, &b.variant) {
-                (ThemeVariant::Dark, ThemeVariant::Light) => std::cmp::Ordering::Less,
-                (ThemeVariant::Light, ThemeVariant::Dark) => std::cmp::Ordering::Greater,
-                _ => std::cmp::Ordering::Equal,
-            };
-            variant_ord.then_with(|| a.display_name.cmp(&b.display_name))
+    /// Create a selector over exactly the themes you pass, as `(id, theme)`.
+    ///
+    /// [`ThemeSelectorAction::Select`] hands back the id. Use this for themes
+    /// your app bundles, alone or next to the builtins:
+    ///
+    /// ```rust
+    /// use opaline::{ThemeSelectorState, list_available_themes, load_from_str};
+    ///
+    /// let mine = load_from_str("[meta]\nname = \"House Style\"\n", None)?;
+    /// let state = ThemeSelectorState::from_themes(
+    ///     list_available_themes()
+    ///         .into_iter()
+    ///         .filter_map(|info| Some((info.name.clone(), info.load()?)))
+    ///         .chain([("house-style".to_string(), mine)]),
+    /// );
+    /// # Ok::<(), opaline::OpalineError>(())
+    /// ```
+    pub fn from_themes<I, S>(themes: I) -> Self
+    where
+        I: IntoIterator<Item = (S, Theme)>,
+        S: Into<String>,
+    {
+        Self::from_entries(
+            themes
+                .into_iter()
+                .map(|(id, theme)| {
+                    let info = ThemeInfo {
+                        name: id.into(),
+                        display_name: theme.meta.name.clone(),
+                        variant: theme.meta.variant,
+                        author: theme.meta.author.clone().unwrap_or_default(),
+                        description: theme.meta.description.clone().unwrap_or_default(),
+                        builtin: false,
+                        path: None,
+                    };
+                    (info, theme)
+                })
+                .collect(),
+        )
+    }
+
+    fn from_entries(mut entries: Vec<(ThemeInfo, Theme)>) -> Self {
+        // Dark themes first, then alphabetically by display name
+        entries.sort_by(|(a, _), (b, _)| {
+            let light = |info: &ThemeInfo| info.variant == ThemeVariant::Light;
+            light(a)
+                .cmp(&light(b))
+                .then_with(|| a.display_name.cmp(&b.display_name))
         });
-
-        // Pre-load all themes into cache
-        let theme_cache: Vec<Theme> = themes
-            .iter()
-            .map(|info| info.load().unwrap_or_default())
-            .collect();
+        let (themes, theme_cache): (Vec<ThemeInfo>, Vec<Theme>) = entries.into_iter().unzip();
 
         let search_cache: Vec<(String, String)> = themes
             .iter()
             .map(|info| (info.display_name.to_lowercase(), info.author.to_lowercase()))
             .collect();
 
-        let filtered_indices: Vec<usize> = (0..themes.len()).collect();
-        let original_theme = current();
-
         Self {
+            filtered_indices: (0..themes.len()).collect(),
             themes,
             theme_cache,
             search_cache,
             filter: String::new(),
-            filtered_indices,
             cursor: 0,
             scroll: 0,
-            original_theme,
+            original_theme: current(),
             derive_fn: None,
         }
     }
 
-    /// Create a new selector with the currently active theme pre-selected.
+    /// Create a selector over every available theme with the active one
+    /// selected.
     pub fn with_current_selected() -> Self {
-        let mut state = Self::new();
-        let current_name = state.original_theme.meta.name.clone();
+        Self::new().select_current()
+    }
 
-        // Find the index matching the current theme
-        if let Some(pos) = state
-            .themes
-            .iter()
-            .position(|info| info.display_name == current_name || info.name == current_name)
-            && let Some(cursor_pos) = state.filtered_indices.iter().position(|&i| i == pos)
-        {
-            state.cursor = cursor_pos;
+    /// Move the cursor to the active theme, if it is in the list.
+    #[must_use]
+    pub fn select_current(mut self) -> Self {
+        let name = &self.original_theme.meta.name;
+        if let Some(cursor) = self.filtered_indices.iter().position(|&idx| {
+            let info = &self.themes[idx];
+            info.display_name == *name || info.name == *name
+        }) {
+            self.cursor = cursor;
             // Center the cursor in the viewport
-            state.scroll = cursor_pos.saturating_sub(8);
+            self.scroll = cursor.saturating_sub(8);
         }
+        self
+    }
 
-        state
+    /// Put back the theme that was active when the selector opened.
+    ///
+    /// Esc does this for you. Call it when your app closes the selector some
+    /// other way, such as a mouse click outside the popup.
+    pub fn restore_original(&self) {
+        set_theme((*self.original_theme).clone());
     }
 
     /// Set the app-level token derivation callback for live preview.
@@ -162,34 +208,10 @@ impl ThemeSelectorState {
         }
 
         match key.code {
-            KeyCode::Up => {
-                if self.filtered_indices.is_empty() {
-                    return ThemeSelectorAction::Noop;
-                }
-                if self.cursor > 0 {
-                    self.cursor -= 1;
-                    if self.cursor < self.scroll {
-                        self.scroll = self.cursor;
-                    }
-                    self.apply_preview();
-                    ThemeSelectorAction::Navigate
-                } else {
-                    ThemeSelectorAction::Noop
-                }
-            }
-            KeyCode::Down => {
-                if self.filtered_indices.is_empty() {
-                    return ThemeSelectorAction::Noop;
-                }
-                if self.cursor + 1 < self.filtered_indices.len() {
-                    self.cursor += 1;
-                    // Scroll adjustment happens in render via clamp_scroll
-                    self.apply_preview();
-                    ThemeSelectorAction::Navigate
-                } else {
-                    ThemeSelectorAction::Noop
-                }
-            }
+            KeyCode::Up => self.move_up(),
+            KeyCode::Down => self.move_down(),
+            KeyCode::Char('p') if key.modifiers == KeyModifiers::CONTROL => self.move_up(),
+            KeyCode::Char('n') if key.modifiers == KeyModifiers::CONTROL => self.move_down(),
             KeyCode::Enter => {
                 if let Some(&idx) = self.filtered_indices.get(self.cursor) {
                     let id = self.themes[idx].name.clone();
@@ -202,12 +224,11 @@ impl ThemeSelectorState {
                 }
             }
             KeyCode::Esc => {
-                // Restore the original theme exactly
-                set_theme((*self.original_theme).clone());
+                self.restore_original();
                 ThemeSelectorAction::Cancel
             }
             KeyCode::Char(c) => {
-                // Chords like Ctrl+C belong to the host app, not the filter.
+                // Other chords, like Ctrl+C, belong to the host app.
                 if key
                     .modifiers
                     .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SUPER)
@@ -245,6 +266,26 @@ impl ThemeSelectorState {
     }
 
     // ── Internal ──────────────────────────────────────────────────────
+
+    fn move_up(&mut self) -> ThemeSelectorAction {
+        if self.cursor == 0 {
+            return ThemeSelectorAction::Noop;
+        }
+        self.cursor -= 1;
+        self.scroll = self.scroll.min(self.cursor);
+        self.apply_preview();
+        ThemeSelectorAction::Navigate
+    }
+
+    fn move_down(&mut self) -> ThemeSelectorAction {
+        if self.cursor + 1 >= self.filtered_indices.len() {
+            return ThemeSelectorAction::Noop;
+        }
+        // Render scrolls the list to keep the cursor visible.
+        self.cursor += 1;
+        self.apply_preview();
+        ThemeSelectorAction::Navigate
+    }
 
     fn recompute_filter(&mut self) {
         let query = self.filter.to_lowercase();

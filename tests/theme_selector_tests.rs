@@ -8,7 +8,9 @@ use ratatui::layout::Rect;
 use ratatui::widgets::StatefulWidget;
 
 use opaline::widgets::wrap_text;
-use opaline::{Theme, ThemeSelector, ThemeSelectorAction, ThemeSelectorState, current, set_theme};
+use opaline::{
+    Theme, ThemeSelector, ThemeSelectorAction, ThemeSelectorState, ThemeVariant, current, set_theme,
+};
 
 fn global_lock() -> MutexGuard<'static, ()> {
     static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
@@ -213,4 +215,70 @@ fn section_heading_is_never_the_last_list_row() {
     }
 
     set_theme((*previous).clone());
+}
+
+#[test]
+fn from_themes_lists_only_the_given_themes_and_returns_their_ids() {
+    let _guard = global_lock();
+    let previous = current();
+
+    let mut state = ThemeSelectorState::from_themes([
+        (
+            "house-dawn",
+            Theme::builder("House Dawn")
+                .variant(ThemeVariant::Light)
+                .build(),
+        ),
+        ("house-noir", Theme::builder("House Noir").build()),
+    ]);
+    assert_eq!(
+        state.selected_theme().map(|t| t.name.as_str()),
+        Some("house-noir")
+    );
+
+    let ctrl = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL);
+    assert_eq!(state.handle_key(ctrl('n')), ThemeSelectorAction::Navigate);
+    assert_eq!(current().meta.name, "House Dawn");
+    assert_eq!(state.handle_key(ctrl('n')), ThemeSelectorAction::Noop);
+    assert_eq!(
+        state.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
+        ThemeSelectorAction::Select("house-dawn".to_string())
+    );
+    assert_eq!(state.handle_key(ctrl('p')), ThemeSelectorAction::Navigate);
+    assert_eq!(current().meta.name, "House Noir");
+    assert_eq!(state.filter(), "", "chords never reach the filter");
+
+    state.restore_original();
+    assert_eq!(current().meta.name, previous.meta.name);
+}
+
+#[test]
+fn select_current_starts_on_the_active_theme() {
+    let _guard = global_lock();
+    let previous = current();
+
+    set_theme(Theme::builder("Bravo").build());
+    let state = ThemeSelectorState::from_themes(
+        ["Alpha", "Bravo", "Charlie"]
+            .map(|name| (name.to_lowercase(), Theme::builder(name).build())),
+    )
+    .select_current();
+    assert_eq!(
+        state.selected_theme().map(|t| t.name.as_str()),
+        Some("bravo")
+    );
+
+    set_theme((*previous).clone());
+}
+
+#[test]
+fn from_themes_with_nothing_to_show_ignores_navigation() {
+    let _guard = global_lock();
+    let mut state = ThemeSelectorState::from_themes(Vec::<(String, Theme)>::new());
+    for code in [KeyCode::Up, KeyCode::Down, KeyCode::Enter] {
+        assert_eq!(
+            state.handle_key(KeyEvent::new(code, KeyModifiers::NONE)),
+            ThemeSelectorAction::Noop
+        );
+    }
 }
