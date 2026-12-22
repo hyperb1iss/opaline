@@ -17,6 +17,31 @@ jobs:
       pull-requests: read
     secrets: inherit
 
+  # ── MSRV ───────────────────────────────────────────────────────
+  # Checks the rust-version promised in Cargo.toml. egui tracks a newer
+  # compiler than the rest of the crate, so it gets its own row.
+  msrv:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - toolchain: "1.88"
+            features: cli,crossterm,owo-colors,css,syntect,iced,global-state,discovery,widgets
+          - toolchain: "1.95"
+            features: egui
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv-${{ matrix.toolchain }}
+      - run: cargo +${{ matrix.toolchain }} check --locked --features ${{ matrix.features }}
+
   # ── Publish to crates.io ───────────────────────────────────────
   publish:
     if: startsWith(github.ref, 'refs/tags/')

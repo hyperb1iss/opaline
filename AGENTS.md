@@ -109,7 +109,7 @@ Solarized (Dark, Light), One (Dark, Light)
 
 ## Conventions
 
-- Edition 2024, MSRV 1.85
+- Edition 2024, MSRV 1.88 (the `egui` feature needs 1.95; CI checks both)
 - MIT license
 - `unsafe_code = "forbid"`, `clippy::pedantic` deny
 - Tests in `tests/` directory, not inline `#[cfg(test)]`

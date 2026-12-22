@@ -133,12 +133,11 @@ impl ThemeSelectorState {
             .themes
             .iter()
             .position(|info| info.display_name == current_name || info.name == current_name)
+            && let Some(cursor_pos) = state.filtered_indices.iter().position(|&i| i == pos)
         {
-            if let Some(cursor_pos) = state.filtered_indices.iter().position(|&i| i == pos) {
-                state.cursor = cursor_pos;
-                // Center the cursor in the viewport
-                state.scroll = cursor_pos.saturating_sub(8);
-            }
+            state.cursor = cursor_pos;
+            // Center the cursor in the viewport
+            state.scroll = cursor_pos.saturating_sub(8);
         }
 
         state

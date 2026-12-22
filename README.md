@@ -311,7 +311,7 @@ cargo doc --all-features --open            # Generate docs
 cargo run --example theme-showcase         # Interactive TUI demo
 ```
 
-Requires **Rust 1.85+** (Edition 2024). `unsafe_code = "forbid"`, `clippy::pedantic` deny.
+Requires **Rust 1.88+** (edition 2024); the `egui` feature follows egui itself and needs 1.95+. `unsafe_code = "forbid"`, `clippy::pedantic` deny.
 
 ## 🚀 Used By
 

@@ -71,10 +71,10 @@ impl App {
     }
 
     fn load_selected(&mut self) {
-        if let Some(info) = self.themes.get(self.selected_index()) {
-            if let Some(loaded) = load_by_name(&info.name) {
-                self.theme = loaded;
-            }
+        if let Some(info) = self.themes.get(self.selected_index())
+            && let Some(loaded) = load_by_name(&info.name)
+        {
+            self.theme = loaded;
         }
     }
 
@@ -102,13 +102,13 @@ fn run(terminal: &mut ratatui::DefaultTerminal) -> io::Result<()> {
     loop {
         terminal.draw(|frame| ui(frame, &mut app))?;
 
-        if event::poll(Duration::from_millis(100))? {
-            if let Event::Key(key) = event::read()? {
-                if key.kind != KeyEventKind::Press {
-                    continue;
-                }
-                handle_key(&mut app, key.code);
+        if event::poll(Duration::from_millis(100))?
+            && let Event::Key(key) = event::read()?
+        {
+            if key.kind != KeyEventKind::Press {
+                continue;
             }
+            handle_key(&mut app, key.code);
         }
 
         if app.should_quit {

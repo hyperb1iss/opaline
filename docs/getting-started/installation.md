@@ -55,7 +55,7 @@ See [Feature Flags](../reference/features) for the full feature interaction matr
 
 ## Requirements
 
-- **Rust edition 2024** (MSRV 1.85)
+- **Rust 1.88+** (edition 2024). The `egui` feature follows egui itself and needs Rust 1.95+
 - `ratatui-core` 0.1 (pulled automatically when `ratatui` feature is enabled)
 
 ## Verify Installation
