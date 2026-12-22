@@ -360,6 +360,14 @@ fn default_theme_is_silkcircuit_neon() {
 }
 
 #[test]
+fn load_by_name_accepts_the_filename_spelling() {
+    for &(id, display) in builtins::builtin_names() {
+        let theme = builtins::load_by_name(&id.replace('-', "_")).expect("loads");
+        assert_eq!(theme.meta.name, display);
+    }
+}
+
+#[test]
 fn theme_info_load_prefers_path_over_builtin_id() {
     let unique = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -534,5 +542,91 @@ accent = "#abcdef"
     let _ = fs::remove_file(base_dir.join("shared.toml"));
     let _ = fs::remove_file(app_dir.join("shared.toml"));
 
+    opaline::set_theme((*previous).clone());
+}
+
+#[cfg(all(
+    feature = "builtin-themes",
+    feature = "discovery",
+    feature = "global-state"
+))]
+#[test]
+fn discovered_ids_follow_the_builtin_naming_rule() {
+    let _guard = global_lock();
+    let previous = opaline::current();
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("time went backwards")
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("opaline-ids-{unique}"));
+    fs::create_dir_all(&dir).expect("create theme dir");
+    fs::write(
+        dir.join("rose_pine.toml"),
+        "[meta]\nname = \"My Rose Pine\"\n\n[palette]\nrose = \"#ebbcba\"\n",
+    )
+    .expect("write theme");
+
+    let listed = builtins::list_available_themes_in_dirs([dir.clone()]);
+    let matches: Vec<_> = listed.iter().filter(|t| t.name == "rose-pine").collect();
+    assert_eq!(matches.len(), 1);
+    assert_eq!(matches[0].display_name, "My Rose Pine");
+    assert_eq!(listed.len(), builtins::BUILTIN_COUNT, "shadows, not adds");
+
+    // Ids saved by earlier releases used the raw file stem.
+    for id in ["rose-pine", "rose_pine"] {
+        opaline::load_theme_by_name_in_dirs(id, [dir.clone()]).expect("custom theme loads");
+        assert_eq!(
+            opaline::current().meta.name,
+            "My Rose Pine",
+            "loaded as {id}"
+        );
+    }
+
+    let _ = fs::remove_file(dir.join("rose_pine.toml"));
+    let _ = fs::remove_dir(&dir);
+    opaline::set_theme((*previous).clone());
+}
+
+/// Directory order is up to the filesystem: some list oldest first, some
+/// newest first. Alternate which spelling is written first so neither passes
+/// by luck.
+#[cfg(all(
+    feature = "builtin-themes",
+    feature = "discovery",
+    feature = "global-state"
+))]
+#[test]
+fn both_spellings_in_one_dir_resolve_the_same_way_every_time() {
+    let _guard = global_lock();
+    let previous = opaline::current();
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("time went backwards")
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("opaline-spellings-{unique}"));
+    fs::create_dir_all(&dir).expect("create theme dir");
+    for i in 0..12 {
+        let mut stems = [format!("my_{i}"), format!("my-{i}")];
+        stems.rotate_left(i % 2);
+        for stem in stems {
+            fs::write(
+                dir.join(format!("{stem}.toml")),
+                format!("[meta]\nname = \"{stem}\"\n"),
+            )
+            .expect("write theme");
+        }
+    }
+
+    let listed = builtins::list_available_themes_in_dirs([dir.clone()]);
+    for i in 0..12 {
+        let id = format!("my-{i}");
+        let winner = format!("my_{i}");
+        let info = listed.iter().find(|t| t.name == id).expect("listed");
+        assert_eq!(info.display_name, winner);
+        opaline::load_theme_by_name_in_dirs(&id, [dir.clone()]).expect("loads");
+        assert_eq!(opaline::current().meta.name, winner);
+    }
+
+    let _ = fs::remove_dir_all(&dir);
     opaline::set_theme((*previous).clone());
 }

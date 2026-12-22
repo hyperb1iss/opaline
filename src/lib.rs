@@ -37,7 +37,7 @@
 //! | `egui` | no | egui `Visuals`/`Color32` adapter |
 //! | `iced` | no | iced `Custom`/`Palette`/`Color` adapter |
 //! | `global-state` | no | Process-wide `current()`/`set_theme()` singleton |
-//! | `discovery` | no | Load user themes from `~/.config/<app>/themes/` |
+//! | `discovery` | no | Load user themes from the platform config directory |
 //! | `widgets` | no | Theme selector widget with live preview |
 
 pub mod color;

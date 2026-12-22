@@ -21,19 +21,27 @@ pub fn builtin_names() -> &'static [(&'static str, &'static str)] {
 
 /// Load a builtin theme by its kebab-case ID.
 ///
+/// Underscores work too, so a theme's filename is also a valid name.
 /// Returns `None` if the name doesn't match any builtin.
 /// Use `"default"` as an alias for `"silkcircuit-neon"`.
 pub fn load_by_name(name: &str) -> Option<Theme> {
-    let name = if name == "default" {
+    let id = theme_id(name);
+    let name = if id == "default" {
         "silkcircuit-neon"
     } else {
-        name
+        id.as_str()
     };
     let toml_str = generated_load_toml(name)?;
     Some(
         loader::load_from_str(toml_str, None)
             .unwrap_or_else(|e| panic!("builtin theme '{name}' must be valid TOML: {e}")),
     )
+}
+
+/// Theme id for a filename or a saved id: `rose_pine` and `rose-pine` name the
+/// same theme.
+pub(crate) fn theme_id(name: &str) -> String {
+    name.replace('_', "-")
 }
 
 /// Load the `SilkCircuit` Neon theme (the default).
@@ -102,7 +110,7 @@ pub fn list_available_themes() -> Vec<ThemeInfo> {
 /// List all available themes for a specific application.
 ///
 /// This includes the base Opaline discovery directory plus the app-specific
-/// `~/.config/<app_name>/themes/` directory. When ids collide, file-backed
+/// one (see [`app_theme_dirs`](crate::discovery::app_theme_dirs)). When ids collide, file-backed
 /// themes replace builtin entries.
 #[cfg(feature = "discovery")]
 pub fn list_available_themes_for_app(app_name: &str) -> Vec<ThemeInfo> {
@@ -162,30 +170,21 @@ where
     I: IntoIterator<Item = P>,
     P: Into<std::path::PathBuf>,
 {
-    for dir in dirs.into_iter().map(Into::into) {
-        if let Ok(entries) = std::fs::read_dir(&dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.extension().is_some_and(|e| e == "toml")
-                    && let Ok(theme) = loader::load_from_file(&path)
-                {
-                    let id = path
-                        .file_stem()
-                        .map(|s| s.to_string_lossy().to_string())
-                        .unwrap_or_default();
-                    push_or_replace_theme(
-                        themes,
-                        ThemeInfo {
-                            name: id,
-                            display_name: theme.meta.name.clone(),
-                            variant: theme.meta.variant,
-                            author: theme.meta.author.clone().unwrap_or_default(),
-                            description: theme.meta.description.clone().unwrap_or_default(),
-                            builtin: false,
-                            path: Some(path),
-                        },
-                    );
-                }
+    for dir in dirs {
+        for (id, path) in crate::discovery::theme_files(&dir.into()) {
+            if let Ok(theme) = loader::load_from_file(&path) {
+                push_or_replace_theme(
+                    themes,
+                    ThemeInfo {
+                        name: id,
+                        display_name: theme.meta.name.clone(),
+                        variant: theme.meta.variant,
+                        author: theme.meta.author.clone().unwrap_or_default(),
+                        description: theme.meta.description.clone().unwrap_or_default(),
+                        builtin: false,
+                        path: Some(path),
+                    },
+                );
             }
         }
     }

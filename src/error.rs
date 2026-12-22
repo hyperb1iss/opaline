@@ -4,6 +4,7 @@ use crate::color::ColorParseError;
 
 /// All errors that can occur during theme loading and resolution.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum OpalineError {
     #[error("I/O error reading {path}: {source}")]
     Io {
@@ -12,7 +13,8 @@ pub enum OpalineError {
         source: std::io::Error,
     },
 
-    #[error("TOML parse error{}: {source}", path.as_ref().map(|p| format!(" in {}", p.display())).unwrap_or_default())]
+    // toml's own message opens with "TOML parse error at line ...".
+    #[error("{}{source}", path.as_ref().map(|p| format!("{}: ", p.display())).unwrap_or_default())]
     Parse {
         path: Option<PathBuf>,
         #[source]
@@ -31,9 +33,6 @@ pub enum OpalineError {
 
     #[error("unresolved token '{token}' references '{reference}'")]
     UnresolvedToken { token: String, reference: String },
-
-    #[error("missing required section: {section}")]
-    MissingSection { section: String },
 
     #[error("theme not found: {name}")]
     ThemeNotFound { name: String },

@@ -358,20 +358,19 @@ mod global {
     use super::Theme;
     use crate::error::OpalineError;
 
-    #[cfg(feature = "discovery")]
+    #[cfg(all(feature = "builtin-themes", feature = "discovery"))]
     fn load_from_dirs<I, P>(name: &str, dirs: I) -> Result<Option<Theme>, OpalineError>
     where
         I: IntoIterator<Item = P>,
         P: Into<std::path::PathBuf>,
     {
-        let mut matched_path = None;
-
-        for dir in dirs.into_iter().map(Into::into) {
-            let path = dir.join(format!("{name}.toml"));
-            if path.exists() {
-                matched_path = Some(path);
-            }
-        }
+        let id = crate::builtins::theme_id(name);
+        let matched_path = dirs
+            .into_iter()
+            .flat_map(|dir| crate::discovery::theme_files(&dir.into()))
+            .filter(|(file_id, _)| *file_id == id)
+            .map(|(_, path)| path)
+            .last();
 
         matched_path.map_or(Ok(None), |path| {
             crate::loader::load_from_file(&path).map(Some)
