@@ -143,3 +143,48 @@ fn lerp_clamps_above_one() {
     let b = OpalineColor::new(200, 200, 200);
     assert_eq!(a.lerp(b, 2.0), b);
 }
+
+// ── Contrast ─────────────────────────────────────────────────────────────
+
+#[test]
+fn contrast_ratio_matches_wcag_reference_values() {
+    let (black, white) = (OpalineColor::BLACK, OpalineColor::WHITE);
+    assert!((black.contrast_ratio(white) - 21.0).abs() < 0.01);
+    assert!((white.contrast_ratio(white) - 1.0).abs() < f32::EPSILON);
+
+    // #767676 is the lightest gray that passes AA on white; #777777 just misses.
+    let passes = OpalineColor::new(0x76, 0x76, 0x76);
+    let misses = OpalineColor::new(0x77, 0x77, 0x77);
+    assert!(passes.contrast_ratio(white) >= 4.5);
+    assert!(misses.contrast_ratio(white) < 4.5);
+    assert!((passes.contrast_ratio(white) - white.contrast_ratio(passes)).abs() < f32::EPSILON);
+}
+
+#[test]
+fn ensure_contrast_leaves_a_passing_color_alone() {
+    let text = OpalineColor::new(0xf8, 0xf8, 0xf2);
+    assert_eq!(text.ensure_contrast(OpalineColor::BLACK, 4.5), text);
+}
+
+#[test]
+fn ensure_contrast_moves_no_further_than_it_must() {
+    let dark_bg = OpalineColor::new(0x1a, 0x1b, 0x26);
+    let light_bg = OpalineColor::new(0xfd, 0xf6, 0xe3);
+    let dim = OpalineColor::new(0x56, 0x5f, 0x89);
+
+    let on_dark = dim.ensure_contrast(dark_bg, 4.5);
+    assert!(on_dark.luminance() > dim.luminance());
+    assert!((4.5..4.7).contains(&on_dark.contrast_ratio(dark_bg)));
+
+    let pale = OpalineColor::new(0x93, 0xa1, 0xa1);
+    let on_light = pale.ensure_contrast(light_bg, 4.5);
+    assert!(on_light.luminance() < pale.luminance());
+    assert!((4.5..4.7).contains(&on_light.contrast_ratio(light_bg)));
+}
+
+#[test]
+fn ensure_contrast_returns_the_best_extreme_when_the_target_is_impossible() {
+    let mid = OpalineColor::new(0x77, 0x77, 0x77);
+    let result = OpalineColor::new(0x80, 0x80, 0x80).ensure_contrast(mid, 7.0);
+    assert_eq!(result, OpalineColor::BLACK);
+}

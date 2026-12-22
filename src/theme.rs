@@ -71,6 +71,27 @@ impl Theme {
         self.tokens.contains_key(name) || self.palette.contains_key(name)
     }
 
+    /// Which of `names` this theme can't resolve.
+    ///
+    /// [`color()`](Self::color) paints an unknown name gray instead of
+    /// failing, so a typo or a renamed token is easy to miss. Check the names
+    /// your app uses in a test, or pass
+    /// [`tokens::ALL`](crate::names::tokens::ALL) to check a hand-written
+    /// theme against the contract.
+    ///
+    /// ```rust
+    /// let theme = opaline::Theme::default();
+    /// let missing = theme.missing_tokens(&["accent.primary", "status.error"]);
+    /// assert_eq!(missing, ["status.error"]);
+    /// ```
+    pub fn missing_tokens<'n>(&self, names: &[&'n str]) -> Vec<&'n str> {
+        names
+            .iter()
+            .copied()
+            .filter(|name| !self.has_token(name))
+            .collect()
+    }
+
     /// All token names defined in this theme.
     pub fn token_names(&self) -> Vec<&str> {
         self.tokens.keys().map(String::as_str).collect()
@@ -96,6 +117,17 @@ impl Theme {
     /// Check whether a named style exists.
     pub fn has_style(&self, name: &str) -> bool {
         self.styles.contains_key(name)
+    }
+
+    /// Which of `names` this theme has no style for. The style counterpart of
+    /// [`missing_tokens()`](Self::missing_tokens): [`style()`](Self::style)
+    /// returns an empty style for an unknown name.
+    pub fn missing_styles<'n>(&self, names: &[&'n str]) -> Vec<&'n str> {
+        names
+            .iter()
+            .copied()
+            .filter(|name| !self.has_style(name))
+            .collect()
     }
 
     /// All style names defined in this theme.

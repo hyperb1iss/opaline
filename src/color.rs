@@ -124,6 +124,68 @@ impl OpalineColor {
             .round() as u8;
         self.lerp(Self::new(lum, lum, lum), amount)
     }
+
+    /// Relative luminance as WCAG 2 defines it: 0.0 for black, 1.0 for white.
+    pub fn luminance(self) -> f32 {
+        let linear = |channel: u8| {
+            let c = f32::from(channel) / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        linear(self.r).mul_add(
+            0.2126,
+            linear(self.g).mul_add(0.7152, linear(self.b) * 0.0722),
+        )
+    }
+
+    /// WCAG 2 contrast ratio between two colors, from 1.0 (identical) to 21.0
+    /// (black on white). Body text wants 4.5 or more; large text wants 3.0.
+    pub fn contrast_ratio(self, other: Self) -> f32 {
+        let (a, b) = (self.luminance(), other.luminance());
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    /// Shift toward white or black just far enough to reach `min_ratio`
+    /// against `background`. A color that already passes comes back unchanged.
+    ///
+    /// Moves toward whichever extreme contrasts more with the background, and
+    /// returns that extreme when even it falls short of `min_ratio`.
+    ///
+    /// ```rust
+    /// use opaline::Theme;
+    ///
+    /// let theme = Theme::default();
+    /// let bg = theme.color("bg.selection");
+    /// let hint = theme.color("text.dim").ensure_contrast(bg, 4.5);
+    /// assert!(hint.contrast_ratio(bg) >= 4.5);
+    /// ```
+    #[must_use]
+    pub fn ensure_contrast(self, background: Self, min_ratio: f32) -> Self {
+        if self.contrast_ratio(background) >= min_ratio {
+            return self;
+        }
+        let target =
+            if Self::WHITE.contrast_ratio(background) >= Self::BLACK.contrast_ratio(background) {
+                Self::WHITE
+            } else {
+                Self::BLACK
+            };
+
+        // Eight halvings resolve to one 8-bit channel step.
+        let (mut low, mut high) = (0.0_f32, 1.0_f32);
+        for _ in 0..8 {
+            let mid = f32::midpoint(low, high);
+            if self.lerp(target, mid).contrast_ratio(background) >= min_ratio {
+                high = mid;
+            } else {
+                low = mid;
+            }
+        }
+        self.lerp(target, high)
+    }
 }
 
 impl Default for OpalineColor {
