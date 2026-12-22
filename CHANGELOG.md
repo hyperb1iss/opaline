@@ -1,0 +1,55 @@
+# Changelog
+
+Notable changes, newest first. Releases before 0.5.0 are described in the
+[GitHub releases](https://github.com/hyperb1iss/opaline/releases).
+
+## 0.5.0
+
+Colors change in most builtin themes, so an app that upgrades will look
+different. Nothing in the token contract was added, renamed, or removed.
+
+### Changed
+
+- **`bg.base` is the source theme's editor background in all 39 builtins.** It
+  was a neighboring shade in 17 of them: Ayu (all three), Dracula, Everforest
+  Dark, GitHub Dark Dimmed, Gruvbox (both), Monokai Pro, Night Owl, Nord, One
+  Dark, Palenight, SilkCircuit Neon, and Tokyo Night (all three). `bg.panel`
+  moved with it. If your app paints its main area with `bg.panel`, switch to
+  `bg.base`.
+- **SilkCircuit uses its v2 palette**, matching the current editor and terminal
+  themes. Every text and code color clears 5:1 in all five variants.
+- **Syntax roles match upstream** in Rose Pine, Kanagawa, Everforest, GitHub,
+  One Light, Ayu, and others. One Light had number and type swapped.
+- The `keyword` style uses `code.keyword`. It used `accent.primary`, a different
+  color in about half the themes.
+- Highlighted rows differ from the panel and popup behind them in every theme
+  except Solarized, which only defines two background tones.
+- **egui:** plain labels use `text.primary` and weak text uses `text.muted`.
+- **Palette names changed with the colors.** `Theme::color()` resolves these too,
+  so `theme.color("purple_500")` finds nothing in SilkCircuit now and paints
+  gray. Ask for the token instead (`accent.primary`). SilkCircuit also gained
+  plain names such as `selection`, `divider`, and `comment`, and
+  `register_default_token()` leaves an existing name alone, so namespace your
+  own tokens (`myapp.selection`).
+- **Theme ids always use `-`.** `rose_pine.toml` replaces the builtin
+  `rose-pine`, and `my_theme.toml` is listed as `my-theme`, where it used to be
+  `my_theme`. Loading by name accepts both spellings. If your app builds a file
+  path from `ThemeInfo::name`, use `ThemeInfo::path` or `load()` instead.
+- `ThemeSelector` moves with `Ctrl+P` and `Ctrl+N` as well as the arrows.
+- `OpalineError` is `#[non_exhaustive]`, and parse errors no longer repeat
+  "TOML parse error".
+- Minimum Rust is 1.88, which the default features already needed. The `egui`
+  feature needs 1.95.
+- Dependencies: egui 0.38, toml 1, dirs 7.
+
+### Added
+
+- `OpalineColor::contrast_ratio()`, `ensure_contrast()`, and `luminance()`.
+- `Theme::missing_tokens()` and `missing_styles()`, plus an `ALL` list in each
+  `opaline::names` module, for catching names a theme can't resolve.
+- `ThemeSelectorState::from_themes()` for apps that bundle their own themes,
+  with `select_current()` and `restore_original()`.
+
+### Removed
+
+- `OpalineError::MissingSection`, which nothing returned.

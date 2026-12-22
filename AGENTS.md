@@ -17,6 +17,7 @@ src/
   resolver.rs         # Strict palette → token → style resolution with cycle detection
   loader.rs           # load_from_file(impl AsRef<Path>), load_from_str()
   theme.rs            # Theme struct + accessors + ThemeBuilder + global state
+  doc_pages.rs        # Doctest registry: README and docs snippets compile
   names.rs            # String constants for token/style/gradient contract names
   discovery.rs        # User theme directory scanning (app-specific)
   builtins/
@@ -50,6 +51,7 @@ tests/
   syntect_tests.rs    # Color, StyleModifier, Theme generation
   egui_tests.rs       # Color32, Visuals, widget visuals, selection
   iced_tests.rs       # Color, Palette mapping, Extended palette, Custom theme
+  docs_tests.rs       # Docs pages are doctested and list every builtin
   theme_tests.rs      # register_default_token / register_default_style semantics
   theme_selector_tests.rs # Widget key handling, filter, Esc restore
 docs/                 # VitePress documentation site (SilkCircuit OKLCH theme)
@@ -81,12 +83,12 @@ cd docs && pnpm build                     # Build docs for deployment
 | `egui` | no | egui Visuals/Color32 adapter |
 | `iced` | no | iced Custom/Palette/Color adapter |
 | `global-state` | no | Process-wide current()/set_theme() |
-| `discovery` | no | Load user themes from ~/.config/ |
+| `discovery` | no | Load user themes from the platform config directory |
 | `widgets` | no | Theme selector widget with live preview |
 
 ## Key Types
 
-- `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate
+- `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate + contrast_ratio/ensure_contrast
 - `OpalineStyle` — Composed style (fg, bg, 9 modifiers) with builder pattern, `#[non_exhaustive]`
 - `Gradient` — Multi-stop color interpolation (new() panics, try_new() returns Result)
 - `Theme` — Fully resolved theme with `color()`, `style()`, `gradient()` + strict `try_*` variants; ratatui `span()`, `line()`, `text()`, `gradient_text()` (no trait import needed)
@@ -123,7 +125,14 @@ Every builtin theme must define 28 core semantic tokens across these namespaces:
 `text.*`, `bg.*`, `accent.*`, `success/error/warning/info`,
 `border.*`, `code.*`
 
-Plus 14 required styles, 5 required gradients — enforced by contract tests.
+Plus 14 required styles, 5 required gradients, enforced by contract tests.
+
+`bg.base` must equal the upstream theme's editor background. Every builtin's
+canvas is pinned in `tests/builtins_tests.rs`, along with three invariants:
+`bg.highlight` differs from the canvas, panel, and popup surfaces; the four
+`text.*` steps never gain contrast as they recede; and the `keyword` style uses
+`code.keyword`. Credit the source and any deliberate deviation in
+`docs/themes/community.md`.
 
 App-specific semantics (git status, diff, mode indicators) are derived
 by consuming apps via `register_default_token()`, not baked into the core.
@@ -132,4 +141,5 @@ by consuming apps via `register_default_token()`, not baked into the core.
 
 Drop a `.toml` file in `src/builtins/`. It's auto-discovered at compile time.
 Use underscores in filenames (e.g. `rose_pine.toml` → id: `rose-pine`).
-Must pass all contract tests (tokens, styles, gradients).
+Must pass all contract tests (tokens, styles, gradients). Add its canvas to
+`CANVASES` in `tests/builtins_tests.rs` and its id to `docs/themes/community.md`.
