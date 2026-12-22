@@ -23,22 +23,14 @@ Output:
 ```css
 :root {
   --opaline-accent-primary: #e135ff;
-  --opaline-bg-base: #121218;
+  --opaline-bg-base: #12101a;
   --opaline-text-primary: #f8f8f2;
-  /* ... 28 token variables */
+  /* ... 28 tokens in all, then the gradients */
   --opaline-gradient-primary: linear-gradient(to right, #e135ff, #80ffea);
-  --opaline-gradient-aurora: linear-gradient(
-    to right,
-    #e135ff,
-    #f31bff,
-    #ff00ff,
-    #bf80f4,
-    #80ffea
-  );
 }
 ```
 
-Token names are prefixed with `--opaline-` and dots/underscores become dashes.
+Token names are prefixed with `--opaline-` and dots/underscores become dashes. Gradients get `--opaline-gradient-` when the `gradients` feature is on, which it is by default.
 
 ## CSS Classes
 
@@ -65,7 +57,7 @@ Output:
 
 .opaline-inline-code {
   color: #50fa7b;
-  background-color: #1e1e28;
+  background-color: #07060d;
 }
 ```
 
@@ -82,7 +74,7 @@ Style modifiers map to CSS properties:
 | `crossed_out` | `text-decoration: line-through` |
 | `hidden`      | `visibility: hidden`            |
 
-`reversed`, `slow_blink`, and `rapid_blink` have no CSS equivalent and are skipped.
+A style that is both underlined and crossed out gets `text-decoration: underline line-through`. `reversed`, `slow_blink`, and `rapid_blink` have no CSS equivalent and are skipped.
 
 ## Complete Stylesheet
 
@@ -100,35 +92,48 @@ let css = generate_stylesheet(&theme);
 
 ### Leptos / Yew / Dioxus
 
-Generate CSS at build time and include in your app:
+Generate the stylesheet at build time. Opaline goes under `[build-dependencies]` with the `css` feature, and `build.rs` writes the file:
 
-```rust
-// build.rs
-let theme = opaline::Theme::default();
-let css = opaline::generate_stylesheet(&theme);
-std::fs::write("style/theme.css", css).unwrap();
+```rust no_run
+use opaline::{Theme, generate_stylesheet};
+
+fn main() -> std::io::Result<()> {
+    std::fs::write("style/theme.css", generate_stylesheet(&Theme::default()))
+}
 ```
 
 ### Tauri
 
-Generate CSS and inject via the webview:
+Build a script that fills a `<style>` element, then hand it to the webview's `eval()`. Running it again with another theme replaces the old rules:
 
 ```rust
-let css = opaline::generate_stylesheet(&theme);
-window.eval(&format!("
-    const style = document.createElement('style');
-    style.textContent = `{css}`;
-    document.head.appendChild(style);
-"))?;
+use opaline::{Theme, generate_stylesheet};
+
+fn theme_script(theme: &Theme) -> String {
+    let css = generate_stylesheet(theme);
+    format!(
+        "{{
+            let el = document.getElementById('opaline')
+                ?? document.head.appendChild(document.createElement('style'));
+            el.id = 'opaline';
+            el.textContent = {css:?};
+        }}"
+    )
+}
+
+let script = theme_script(&Theme::default());
 ```
 
 ### Runtime Theme Switching
 
-Regenerate CSS when the theme changes:
+Regenerate the CSS when the theme changes:
 
 ```rust
-fn switch_theme(name: &str) -> String {
-    let theme = opaline::load_by_name(name).expect("valid theme");
-    opaline::generate_stylesheet(&theme)
+use opaline::{generate_stylesheet, load_by_name};
+
+fn stylesheet_for(id: &str) -> Option<String> {
+    load_by_name(id).map(|theme| generate_stylesheet(&theme))
 }
+
+assert!(stylesheet_for("nord").is_some());
 ```

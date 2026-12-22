@@ -25,16 +25,17 @@ println!("{colored_text}");
 
 ## ColoredExt
 
-Apply Opaline colors directly to `colored` strings:
+Apply Opaline colors and styles to any string:
 
 ```rust
-use opaline::{OpalineColor, ColoredExt};
+use opaline::{ColoredExt, Theme};
 
-let color = OpalineColor::new(225, 53, 255);
-let fg_text = "electric purple".theme_fg(color);
-let bg_text = "electric purple".theme_bg(color);
-println!("{fg_text}");
-println!("{bg_text}");
+let theme = Theme::default();
+let accent = theme.color("accent.primary");
+
+println!("{}", "foreground".theme_fg(accent));
+println!("{}", "background".theme_bg(accent));
+println!("{}", "colors and modifiers".theme_style(&theme.style("keyword")));
 ```
 
 ## Gradient Strings

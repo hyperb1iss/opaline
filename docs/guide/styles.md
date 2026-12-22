@@ -7,7 +7,7 @@ Styles combine a foreground color, background color, and text modifiers into a s
 The core style type:
 
 ```rust
-use opaline::OpalineStyle;
+use opaline::{OpalineColor, OpalineStyle};
 
 // Foreground only
 let style = OpalineStyle::fg(OpalineColor::new(225, 53, 255));
@@ -27,21 +27,21 @@ let fancy = OpalineStyle::new()
 
 Opaline supports all 9 terminal text modifiers:
 
-| Modifier          | Method             | TOML Key               |
-| ----------------- | ------------------ | ---------------------- |
-| **Bold**          | `.bold()`          | `bold = true`          |
-| **Italic**        | `.italic()`        | `italic = true`        |
-| **Underline**     | `.underline()`     | `underline = true`     |
-| **Dim**           | `.dim()`           | `dim = true`           |
-| **Crossed Out**   | `.crossed_out()`   | `crossed_out = true`   |
-| **Reversed**      | `.reversed()`      | `reversed = true`      |
-| **Hidden**        | `.hidden()`        | `hidden = true`        |
-| **Rapid Blink**   | `.rapid_blink()`   | `rapid_blink = true`   |
-| **Slow Blink**    | `.slow_blink()`    | `slow_blink = true`    |
+| Modifier        | Method           | TOML Key             |
+| --------------- | ---------------- | -------------------- |
+| **Bold**        | `.bold()`        | `bold = true`        |
+| **Italic**      | `.italic()`      | `italic = true`      |
+| **Underline**   | `.underline()`   | `underline = true`   |
+| **Dim**         | `.dim()`         | `dim = true`         |
+| **Crossed Out** | `.crossed_out()` | `crossed_out = true` |
+| **Reversed**    | `.reversed()`    | `reversed = true`    |
+| **Hidden**      | `.hidden()`      | `hidden = true`      |
+| **Rapid Blink** | `.rapid_blink()` | `rapid_blink = true` |
+| **Slow Blink**  | `.slow_blink()`  | `slow_blink = true`  |
 
 ## Defining Styles in TOML
 
-Styles reference tokens for their colors:
+`fg` and `bg` take a token name, a palette name, or a hex value:
 
 ```toml
 [styles]
@@ -86,7 +86,7 @@ assert!(kw.bold);
 
 // Strict lookup
 if let Some(style) = theme.try_style("keyword") {
-    // ...
+    println!("{:?}", style.fg);
 }
 
 // Check existence
@@ -98,14 +98,16 @@ let names = theme.style_names();
 
 ## Merging Styles
 
-Styles can be merged. The overlay's non-default fields override the base:
+`merge()` lays one style over another. A color set on the overlay replaces the base color, and modifiers add up, so an overlay can turn bold on but never off:
 
 ```rust
-let base = OpalineStyle::fg(OpalineColor::new(255, 255, 255));
-let overlay = OpalineStyle::new().bold().italic();
+use opaline::{OpalineColor, OpalineStyle};
+
+let base = OpalineStyle::fg(OpalineColor::WHITE).bold();
+let overlay = OpalineStyle::bg(OpalineColor::BLACK).italic();
 let merged = base.merge(&overlay);
 
-// merged has fg from base + bold/italic from overlay
+assert_eq!(merged.fg, Some(OpalineColor::WHITE)); // from base
+assert_eq!(merged.bg, Some(OpalineColor::BLACK)); // from overlay
+assert!(merged.bold && merged.italic);            // from both
 ```
-
-This is useful for building compound styles from simpler components.

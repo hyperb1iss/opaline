@@ -9,7 +9,7 @@ opaline = { version = "0.4", features = ["crossterm"] }
 
 ## From Impls
 
-Opaline types convert directly to crossterm types:
+Opaline types convert directly to crossterm 0.29 types:
 
 ```rust
 use opaline::OpalineColor;
@@ -23,7 +23,7 @@ let ct_color: Color = color.into();
 `OpalineStyle` converts to `ContentStyle` with all 9 modifiers mapped to crossterm `Attribute` flags:
 
 ```rust
-use opaline::{Theme, OpalineStyle};
+use opaline::Theme;
 use crossterm::style::ContentStyle;
 
 let theme = Theme::default();

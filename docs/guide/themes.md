@@ -44,7 +44,7 @@ Semantic references that point to palette colors. This is where meaning lives:
 "bg.base" = "bg_dark"            # resolves to #121218
 ```
 
-Tokens can reference other tokens. The resolver handles transitive lookups with cycle detection.
+A token can also point to another token or hold a hex value directly. The resolver follows chains and rejects cycles.
 
 ### Layer 3: Styles
 
@@ -57,11 +57,11 @@ selected = { fg = "accent.secondary", bg = "bg.highlight" }
 error_style = { fg = "error" }
 ```
 
-Style `fg` and `bg` values reference tokens, which reference palette colors. Change the palette and everything downstream updates.
+Style colors usually name tokens, which name palette colors. Change the palette and everything downstream updates.
 
 ## Theme Structure
 
-A complete Opaline theme TOML file has four sections:
+A theme file has a required `[meta]` section and up to four more:
 
 ```toml
 [meta]
@@ -69,7 +69,7 @@ name = "My Theme"
 author = "me"
 variant = "dark"        # "dark" or "light"
 version = "1.0"
-description = "A beautiful theme"
+description = "What it looks like"
 
 [palette]
 # Raw hex colors...
@@ -86,48 +86,65 @@ description = "A beautiful theme"
 
 ## Loading Themes
 
-```rust
-use opaline::Theme;
+```rust no_run
+use opaline::{OpalineError, Theme, load_by_name, load_from_file, load_from_str};
 
-// From a TOML string
-let theme = opaline::load_from_str(toml_string, None)?;
+fn main() -> Result<(), OpalineError> {
+    // Default (SilkCircuit Neon)
+    let theme = Theme::default();
 
-// From a file path
-let theme = opaline::load_from_file("path/to/theme.toml")?;
+    // Another builtin, by id
+    let theme = load_by_name("dracula").expect("builtin theme");
 
-// From builtins
-let theme = opaline::load_by_name("dracula").unwrap();
+    // A file
+    let theme = load_from_file("path/to/theme.toml")?;
 
-// Default (SilkCircuit Neon)
-let theme = Theme::default();
+    // A TOML string
+    let theme = load_from_str("[meta]\nname = \"Tiny\"", None)?;
+
+    Ok(())
+}
 ```
+
+Each call parses and resolves the whole theme, so load once and keep the `Theme`.
 
 ## Strict Resolution
 
-The resolver is intentionally strict. If a token references a palette color that doesn't exist, or a style references an undefined token, you get a clear error, not a silent fallback.
+If a token names a palette color that doesn't exist, or a style names an unknown token, loading fails with an error that says which one:
 
 ```rust
-// This will error if "nonexistent" isn't in the palette
-// "accent.primary" = "nonexistent"
-// → OpalineError::UnresolvedToken { token: "accent.primary", reference: "nonexistent" }
+use opaline::{OpalineError, load_from_str};
+
+let broken = r#"
+[meta]
+name = "Broken"
+
+[tokens]
+"accent.primary" = "nonexistent"
+"#;
+
+let error = load_from_str(broken, None).unwrap_err();
+assert!(matches!(error, OpalineError::UnresolvedToken { .. }));
+assert_eq!(
+    error.to_string(),
+    "unresolved token 'accent.primary' references 'nonexistent'",
+);
 ```
 
-Circular references are also detected:
+Circular references fail too, with the chain spelled out: `circular token reference 'a': a → b → a`.
 
-```rust
-// "a" = "b", "b" = "a"
-// → OpalineError::CircularReference { token: "a", chain: ["a", "b", "a"] }
-```
+Leaving a token out altogether is allowed. `theme.color()` returns neutral gray for it. See [Validation](./custom-themes#validation) for how to spot gaps.
 
 ## Variant Helpers
 
-Every theme declares whether it's dark or light:
+`variant` says whether a theme is dark or light. Every builtin sets it, and a file that doesn't counts as dark:
 
 ```rust
-let theme = Theme::default();
-assert!(theme.is_dark());
+use opaline::{Theme, load_by_name};
 
-let latte = opaline::load_by_name("catppuccin-latte").unwrap();
+assert!(Theme::default().is_dark());
+
+let latte = load_by_name("catppuccin-latte").expect("builtin theme");
 assert!(latte.is_light());
 ```
 

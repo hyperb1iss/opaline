@@ -64,6 +64,9 @@ pub mod discovery;
 #[cfg(feature = "widgets")]
 pub mod widgets;
 
+#[cfg(doctest)]
+mod doc_pages;
+
 // ── Re-exports ───────────────────────────────────────────────────────────
 
 // Core types — always available

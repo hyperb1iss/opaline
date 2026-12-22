@@ -1,14 +1,14 @@
 # Gradients
 
-Opaline's gradient system provides smooth color transitions between any number of stops. Gradients are perfect for progress bars, status indicators, decorative headers, and any UI element that benefits from color flow.
+A gradient blends between any number of color stops. Use one for progress bars, headers, or anything that should shift color along its length.
 
 ::: tip
-The `gradients` feature is enabled by default. Disable it with `default-features = false` if you don't need gradients.
+The `gradients` feature is on by default. Without it, a theme's `[gradients]` section is ignored.
 :::
 
 ## Defining Gradients
 
-In TOML, gradients are lists of palette color names:
+In TOML, a gradient is a list of stops. Each stop is a palette name, a token name, or a hex value:
 
 ```toml
 [palette]
@@ -20,12 +20,12 @@ green = "#50fa7b"
 [gradients]
 primary = ["purple", "cyan"]
 warm = ["coral", "purple"]
-aurora = ["purple", "cyan", "green", "coral", "purple"]
+aurora = ["purple", "cyan", "green", "coral", "#f1fa8c"]
 ```
 
 ## Sampling
 
-The `Gradient::at(t)` method samples a color at position `t` (0.0 to 1.0):
+`theme.gradient(name, t)` samples a color at position `t`, from 0.0 to 1.0:
 
 ```rust
 let theme = opaline::Theme::default();
@@ -38,37 +38,38 @@ let end = theme.gradient("primary", 1.0);   // last stop color
 let mid = theme.gradient("primary", 0.5);
 ```
 
-Values outside `[0.0, 1.0]` are clamped.
+Values outside that range are clamped, and an unknown gradient name returns neutral gray.
 
 ## Generating Color Sequences
 
 Use `generate(n)` to produce evenly-spaced colors:
 
 ```rust
-let gradient = opaline::Gradient::new(vec![
+use opaline::{Gradient, OpalineColor};
+
+let gradient = Gradient::new(vec![
     OpalineColor::new(225, 53, 255),
     OpalineColor::new(128, 255, 234),
 ]);
 
-let colors = gradient.generate(10); // 10 evenly-spaced colors
+let colors = gradient.generate(10);
 assert_eq!(colors.len(), 10);
+assert_eq!(colors[0], OpalineColor::new(225, 53, 255));
 ```
 
 ## Required Gradients
 
 Every builtin theme defines these 5 gradients:
 
-| Gradient           | Purpose                                                  |
-| ------------------ | -------------------------------------------------------- |
-| `primary`          | Main accent gradient (accent.primary → accent.secondary) |
-| `warm`             | Warm tones gradient                                      |
-| `success_gradient` | Success state gradient                                   |
-| `error_gradient`   | Error state gradient                                     |
-| `aurora`           | Multi-stop decorative gradient (5 stops)                 |
+| Gradient           | Purpose                                                                |
+| ------------------ | ---------------------------------------------------------------------- |
+| `primary`          | Main accent gradient, usually `accent.primary` into `accent.secondary` |
+| `warm`             | Warm tones gradient                                                    |
+| `success_gradient` | Success state gradient                                                 |
+| `error_gradient`   | Error state gradient                                                   |
+| `aurora`           | Decorative gradient with four or more stops                            |
 
 ## Ratatui Integration
-
-With the `ratatui` feature, gradients become Ratatui spans directly.
 
 ### High-Level: Theme Methods
 
@@ -83,7 +84,7 @@ let line = theme.gradient_text("aurora", "Hello, Opaline!");
 
 ### Low-Level: Free Functions
 
-For maximum control, use the free functions with a `&Gradient`:
+The free functions take a `&Gradient`, so they also work with gradients you build yourself:
 
 ```rust
 use opaline::{Theme, gradient_spans, gradient_text_line, gradient_bar};
@@ -113,8 +114,8 @@ let gradient = Gradient::new(vec![
     OpalineColor::new(80, 250, 123),
 ]);
 
-// Fallible construction
-let result = Gradient::try_new(vec![]); // returns Err
+// new() panics on an empty list; try_new() returns an error
+assert!(Gradient::try_new(vec![]).is_err());
 ```
 
 ## Direct Gradient Access
