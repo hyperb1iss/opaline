@@ -11,6 +11,7 @@ repository = "https://github.com/hyperb1iss/opaline"
 license = "MIT"
 keywords = ["theme", "color", "tui", "terminal", "egui"]
 categories = ["command-line-interface", "config", "gui"]
+exclude = ["/.github", "/docs/images"]
 
 [lib]
 name = "opaline"
