@@ -16,6 +16,8 @@ sumi_ink3 = "#f2ecbc"
 sumi_ink4 = "#e7dba0"
 sumi_ink5 = "#e4d794"
 sumi_ink6 = "#8a8980"
+lotus_violet3 = "#c9cbd1"
+lotus_blue3 = "#9fb5c9"
 
 # Foreground
 fuji_white = "#545464"
@@ -28,6 +30,7 @@ oni_violet = "#624c83"
 spring_violet1 = "#a09cac"
 spring_violet2 = "#766b90"
 spring_blue = "#5d57a3"
+lotus_teal3 = "#5a7785"
 spring_green = "#6f894e"
 carp_yellow = "#77713f"
 boat_yellow2 = "#836f4a"
@@ -48,15 +51,15 @@ autumn_yellow = "#e98a00"
 "text.primary" = "fuji_white"
 "text.secondary" = "old_white"
 "text.muted" = "fuji_gray"
-"text.dim" = "sumi_ink6"
+"text.dim" = "spring_violet1"
 
 "bg.base" = "sumi_ink3"
 "bg.panel" = "sumi_ink1"
 "bg.code" = "sumi_ink0"
-"bg.highlight" = "sumi_ink4"
-"bg.elevated" = "sumi_ink5"
-"bg.active" = "sumi_ink5"
-"bg.selection" = "sumi_ink4"
+"bg.highlight" = "sumi_ink5"
+"bg.elevated" = "sumi_ink4"
+"bg.active" = "lotus_blue3"
+"bg.selection" = "lotus_violet3"
 
 "accent.primary" = "oni_violet"
 "accent.secondary" = "crystal_blue"
@@ -64,23 +67,23 @@ autumn_yellow = "#e98a00"
 "accent.deep" = "spring_violet1"
 
 success = "spring_green"
-error = "peach_red"
-warning = "ronin_yellow"
-info = "spring_blue"
+error = "samurai_red"
+warning = "autumn_yellow"
+info = "lotus_teal3"
 
 "border.focused" = "crystal_blue"
-"border.unfocused" = "sumi_ink6"
+"border.unfocused" = "old_white"
 
 "code.keyword" = "oni_violet"
 "code.function" = "crystal_blue"
 "code.string" = "spring_green"
 "code.number" = "sakura_pink"
 "code.comment" = "fuji_gray"
-"code.type" = "carp_yellow"
-"code.line_number" = "sumi_ink6"
+"code.type" = "wave_aqua2"
+"code.line_number" = "spring_violet1"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

@@ -72,12 +72,12 @@ info = "sky"
 "code.function" = "blue"
 "code.string" = "green"
 "code.number" = "peach"
-"code.comment" = "overlay1"
+"code.comment" = "overlay2"
 "code.type" = "yellow"
-"code.line_number" = "overlay0"
+"code.line_number" = "overlay1"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

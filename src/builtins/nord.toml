@@ -14,6 +14,7 @@ nord0 = "#2e3440"
 nord1 = "#3b4252"
 nord2 = "#434c5e"
 nord3 = "#4c566a"
+nord3_bright = "#616e88"
 
 # Snow Storm (foregrounds)
 nord4 = "#d8dee9"
@@ -34,20 +35,19 @@ nord14 = "#a3be8c"  # green
 nord15 = "#b48ead"  # purple
 
 # Extended
-bg_dark = "#242933"
 fg_dim = "#a5abb6"
 
 [tokens]
-"text.primary" = "nord6"
-"text.secondary" = "nord5"
-"text.muted" = "nord4"
+"text.primary" = "nord4"
+"text.secondary" = "fg_dim"
+"text.muted" = "nord3_bright"
 "text.dim" = "nord3"
 
-"bg.base" = "bg_dark"
-"bg.panel" = "nord0"
-"bg.code" = "nord0"
-"bg.highlight" = "nord1"
-"bg.elevated" = "nord2"
+"bg.base" = "nord0"
+"bg.panel" = "nord1"
+"bg.code" = "nord1"
+"bg.highlight" = "nord2"
+"bg.elevated" = "nord1"
 "bg.active" = "nord3"
 "bg.selection" = "nord2"
 
@@ -68,12 +68,12 @@ info = "nord8"
 "code.function" = "nord8"
 "code.string" = "nord14"
 "code.number" = "nord15"
-"code.comment" = "nord3"
+"code.comment" = "nord3_bright"
 "code.type" = "nord7"
 "code.line_number" = "nord3"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

@@ -16,10 +16,13 @@ sumi_ink3 = "#181616"
 sumi_ink4 = "#282727"
 sumi_ink5 = "#393836"
 sumi_ink6 = "#625e5a"
+float_border = "#54546D"
+wave_blue1 = "#223249"
+wave_blue2 = "#2D4F67"
 
 # Foreground
 fuji_white = "#c5c9c5"
-old_white = "#a6a69c"
+old_white = "#C8C093"
 fuji_gray = "#737c73"
 
 # Syntax
@@ -28,7 +31,9 @@ oni_violet = "#8992a7"
 spring_violet1 = "#a292a3"
 spring_violet2 = "#9CABCA"
 spring_blue = "#8ba4b0"
+dragon_blue = "#658594"
 spring_green = "#87a987"
+dragon_green2 = "#8a9a7b"
 carp_yellow = "#c4b28a"
 boat_yellow2 = "#C0A36E"
 sakura_pink = "#a292a3"
@@ -39,6 +44,7 @@ wave_aqua2 = "#8ea4a2"
 
 # Diagnostics
 samurai_red = "#E82424"
+diag_ok = "#98BB6C"
 ronin_yellow = "#FF9E3B"
 autumn_green = "#76946A"
 autumn_red = "#C34043"
@@ -53,34 +59,34 @@ autumn_yellow = "#DCA561"
 "bg.base" = "sumi_ink3"
 "bg.panel" = "sumi_ink1"
 "bg.code" = "sumi_ink0"
-"bg.highlight" = "sumi_ink4"
-"bg.elevated" = "sumi_ink5"
-"bg.active" = "sumi_ink5"
-"bg.selection" = "sumi_ink4"
+"bg.highlight" = "sumi_ink5"
+"bg.elevated" = "sumi_ink4"
+"bg.active" = "wave_blue2"
+"bg.selection" = "wave_blue1"
 
 "accent.primary" = "oni_violet"
 "accent.secondary" = "crystal_blue"
 "accent.tertiary" = "sakura_pink"
 "accent.deep" = "spring_violet1"
 
-success = "spring_green"
-error = "peach_red"
+success = "diag_ok"
+error = "samurai_red"
 warning = "ronin_yellow"
-info = "spring_blue"
+info = "dragon_blue"
 
 "border.focused" = "crystal_blue"
-"border.unfocused" = "sumi_ink6"
+"border.unfocused" = "float_border"
 
 "code.keyword" = "oni_violet"
 "code.function" = "crystal_blue"
-"code.string" = "spring_green"
+"code.string" = "dragon_green2"
 "code.number" = "sakura_pink"
 "code.comment" = "fuji_gray"
-"code.type" = "carp_yellow"
+"code.type" = "wave_aqua2"
 "code.line_number" = "sumi_ink6"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

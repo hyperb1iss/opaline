@@ -35,8 +35,8 @@ highlight_high = "#56526e"
 "bg.panel" = "surface"
 "bg.code" = "overlay"
 "bg.highlight" = "highlight_low"
-"bg.elevated" = "highlight_med"
-"bg.active" = "highlight_high"
+"bg.elevated" = "overlay"
+"bg.active" = "highlight_med"
 "bg.selection" = "highlight_med"
 
 "accent.primary" = "iris"
@@ -44,24 +44,24 @@ highlight_high = "#56526e"
 "accent.tertiary" = "rose"
 "accent.deep" = "pine"
 
-success = "foam"
+success = "pine"
 error = "love"
 warning = "gold"
-info = "pine"
+info = "foam"
 
 "border.focused" = "iris"
 "border.unfocused" = "highlight_high"
 
-"code.keyword" = "iris"
-"code.function" = "foam"
+"code.keyword" = "pine"
+"code.function" = "rose"
 "code.string" = "gold"
 "code.number" = "rose"
 "code.comment" = "muted"
-"code.type" = "gold"
+"code.type" = "foam"
 "code.line_number" = "muted"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

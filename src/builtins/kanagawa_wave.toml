@@ -16,6 +16,8 @@ sumi_ink3 = "#1F1F28"
 sumi_ink4 = "#2A2A37"
 sumi_ink5 = "#363646"
 sumi_ink6 = "#54546D"
+wave_blue1 = "#223249"
+wave_blue2 = "#2D4F67"
 
 # Foreground
 fuji_white = "#DCD7BA"
@@ -28,6 +30,7 @@ oni_violet = "#957FB8"
 spring_violet1 = "#938AA9"
 spring_violet2 = "#9CABCA"
 spring_blue = "#7FB4CA"
+dragon_blue = "#658594"
 spring_green = "#98BB6C"
 carp_yellow = "#E6C384"
 boat_yellow2 = "#C0A36E"
@@ -53,10 +56,10 @@ autumn_yellow = "#DCA561"
 "bg.base" = "sumi_ink3"
 "bg.panel" = "sumi_ink1"
 "bg.code" = "sumi_ink0"
-"bg.highlight" = "sumi_ink4"
-"bg.elevated" = "sumi_ink5"
-"bg.active" = "sumi_ink5"
-"bg.selection" = "sumi_ink4"
+"bg.highlight" = "sumi_ink5"
+"bg.elevated" = "sumi_ink4"
+"bg.active" = "wave_blue2"
+"bg.selection" = "wave_blue1"
 
 "accent.primary" = "oni_violet"
 "accent.secondary" = "crystal_blue"
@@ -64,9 +67,9 @@ autumn_yellow = "#DCA561"
 "accent.deep" = "spring_violet1"
 
 success = "spring_green"
-error = "peach_red"
+error = "samurai_red"
 warning = "ronin_yellow"
-info = "spring_blue"
+info = "dragon_blue"
 
 "border.focused" = "crystal_blue"
 "border.unfocused" = "sumi_ink6"
@@ -76,11 +79,11 @@ info = "spring_blue"
 "code.string" = "spring_green"
 "code.number" = "sakura_pink"
 "code.comment" = "fuji_gray"
-"code.type" = "carp_yellow"
+"code.type" = "wave_aqua2"
 "code.line_number" = "sumi_ink6"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

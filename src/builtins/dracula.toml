@@ -26,24 +26,22 @@ red = "#ff5555"
 yellow = "#f1fa8c"
 
 # Extended
-bg_darker = "#1e1f29"
 bg_dark = "#21222c"
 bg_lighter = "#343746"
 fg_dim = "#a4a6b3"
-fg_muted = "#7c7f8f"
 
 [tokens]
 "text.primary" = "foreground"
 "text.secondary" = "fg_dim"
-"text.muted" = "fg_muted"
+"text.muted" = "comment"
 "text.dim" = "comment"
 
-"bg.base" = "bg_darker"
-"bg.panel" = "background"
+"bg.base" = "background"
+"bg.panel" = "bg_dark"
 "bg.code" = "bg_dark"
 "bg.highlight" = "current_line"
-"bg.elevated" = "selection"
-"bg.active" = "bg_lighter"
+"bg.elevated" = "bg_lighter"
+"bg.active" = "selection"
 "bg.selection" = "selection"
 
 "accent.primary" = "purple"
@@ -68,7 +66,7 @@ info = "cyan"
 "code.line_number" = "comment"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

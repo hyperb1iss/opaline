@@ -12,6 +12,7 @@ description = "Moonlit variant with deeper purples and softer contrast"
 # Backgrounds
 bg_dark = "#1e2030"
 bg = "#222436"
+bg_raised = "#292e42"
 bg_highlight = "#2f334d"
 bg_visual = "#2d3f76"
 terminal_black = "#444a73"
@@ -45,11 +46,11 @@ red1 = "#c53b53"
 "text.muted" = "comment"
 "text.dim" = "fg_gutter"
 
-"bg.base" = "bg_dark"
-"bg.panel" = "bg"
-"bg.code" = "bg"
+"bg.base" = "bg"
+"bg.panel" = "bg_dark"
+"bg.code" = "bg_dark"
 "bg.highlight" = "bg_highlight"
-"bg.elevated" = "bg_visual"
+"bg.elevated" = "bg_raised"
 "bg.active" = "terminal_black"
 "bg.selection" = "bg_visual"
 
@@ -59,9 +60,9 @@ red1 = "#c53b53"
 "accent.deep" = "purple"
 
 success = "green"
-error = "red"
+error = "red1"
 warning = "yellow"
-info = "cyan"
+info = "blue2"
 
 "border.focused" = "blue"
 "border.unfocused" = "terminal_black"
@@ -75,7 +76,7 @@ info = "cyan"
 "code.line_number" = "fg_gutter"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

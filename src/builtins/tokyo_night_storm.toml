@@ -1,5 +1,5 @@
 # Tokyo Night Storm — A darker, stormier take on Tokyo Night
-# https://github.com/enkia/tokyo-night-vscode-theme
+# https://github.com/folke/tokyonight.nvim (after enkia/tokyo-night-vscode-theme)
 
 [meta]
 name = "Tokyo Night Storm"
@@ -13,10 +13,15 @@ bg = "#24283b"
 bg_dark = "#1f2335"
 bg_highlight = "#292e42"
 bg_visual = "#2e3c64"
+bg_raised = "#2f334d"
+terminal_black = "#414868"
+fg_gutter = "#3b4261"
 fg = "#c0caf5"
 fg_dark = "#a9b1d6"
 comment = "#565f89"
 blue = "#7aa2f7"
+blue1 = "#2ac3de"
+blue2 = "#0db9d7"
 cyan = "#7dcfff"
 green = "#9ece6a"
 magenta = "#bb9af7"
@@ -25,20 +30,20 @@ purple = "#9d7cd8"
 red = "#f7768e"
 teal = "#1abc9c"
 yellow = "#e0af68"
-error_red = "#db4b4b"
+red1 = "#db4b4b"
 
 [tokens]
 "text.primary" = "fg"
 "text.secondary" = "fg_dark"
 "text.muted" = "comment"
-"text.dim" = "comment"
+"text.dim" = "fg_gutter"
 
-"bg.base" = "bg_dark"
-"bg.panel" = "bg"
-"bg.code" = "bg_highlight"
+"bg.base" = "bg"
+"bg.panel" = "bg_dark"
+"bg.code" = "bg_dark"
 "bg.highlight" = "bg_highlight"
-"bg.elevated" = "bg_visual"
-"bg.active" = "bg_visual"
+"bg.elevated" = "bg_raised"
+"bg.active" = "terminal_black"
 "bg.selection" = "bg_visual"
 
 "accent.primary" = "magenta"
@@ -47,23 +52,23 @@ error_red = "#db4b4b"
 "accent.deep" = "purple"
 
 success = "green"
-error = "red"
-warning = "orange"
-info = "cyan"
+error = "red1"
+warning = "yellow"
+info = "blue2"
 
 "border.focused" = "blue"
-"border.unfocused" = "comment"
+"border.unfocused" = "terminal_black"
 
 "code.keyword" = "magenta"
 "code.function" = "blue"
 "code.string" = "green"
 "code.number" = "orange"
 "code.comment" = "comment"
-"code.type" = "yellow"
-"code.line_number" = "comment"
+"code.type" = "blue1"
+"code.line_number" = "fg_gutter"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

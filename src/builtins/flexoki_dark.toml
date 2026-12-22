@@ -71,12 +71,12 @@ info = "cyan"
 "code.function" = "orange"
 "code.string" = "cyan"
 "code.number" = "purple"
-"code.comment" = "fg_500"
+"code.comment" = "fg_700"
 "code.type" = "yellow"
-"code.line_number" = "fg_600"
+"code.line_number" = "fg_700"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

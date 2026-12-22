@@ -10,17 +10,18 @@ description = "Deep blue theme for night owls by Sarah Drasner"
 
 [palette]
 # Background shades
-bg_deep = "#010e1a"
+bg_deep = "#01111d"
 bg_default = "#011627"
-bg_panel = "#011627"
 bg_selection = "#1d3b53"
-bg_highlight = "#0e293f"
+bg_popup = "#2c3043"
+bg_active = "#14344f"
+bg_highlight = "#072435"
 
 # Foreground
 fg_default = "#d6deeb"
-fg_dim = "#a7bfc8"
-fg_muted = "#7fdbca"
-fg_subtle = "#637777"
+fg_dim = "#89a4bb"
+fg_muted = "#5f7e97"
+fg_subtle = "#4b6479"
 
 # Syntax
 comment = "#637777"
@@ -35,13 +36,14 @@ constant = "#82aaff"
 tag = "#caece6"
 
 # Status
-green = "#addb67"
+green = "#c5e478"
 red = "#ef5350"
 yellow = "#ffeb95"
 cyan = "#7fdbca"
 orange = "#f78c6c"
 pink = "#c792ea"
-blue = "#82aaff"
+blue = "#64b5f6"
+deep_purple = "#7e57c2"
 
 [tokens]
 "text.primary" = "fg_default"
@@ -49,23 +51,23 @@ blue = "#82aaff"
 "text.muted" = "fg_muted"
 "text.dim" = "fg_subtle"
 
-"bg.base" = "bg_deep"
-"bg.panel" = "bg_default"
-"bg.code" = "bg_default"
+"bg.base" = "bg_default"
+"bg.panel" = "bg_deep"
+"bg.code" = "bg_deep"
 "bg.highlight" = "bg_highlight"
-"bg.elevated" = "bg_selection"
-"bg.active" = "bg_selection"
+"bg.elevated" = "bg_popup"
+"bg.active" = "bg_active"
 "bg.selection" = "bg_selection"
 
 "accent.primary" = "keyword"
 "accent.secondary" = "func"
 "accent.tertiary" = "operator"
-"accent.deep" = "blue"
+"accent.deep" = "deep_purple"
 
 success = "green"
 error = "red"
 warning = "yellow"
-info = "cyan"
+info = "blue"
 
 "border.focused" = "keyword"
 "border.unfocused" = "bg_selection"
@@ -79,7 +81,7 @@ info = "cyan"
 "code.line_number" = "fg_subtle"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

@@ -31,6 +31,7 @@ yellow = "#796100"
 bg = "#faf8ff"
 bg_dark = "#f4f0ff"
 bg_darker = "#ede9f7"
+bg_statusline = "#ded3f8"
 bg_float = "#e8dffd"
 divider = "#cfc2ee"
 selection = "#d4c8f0"
@@ -52,7 +53,7 @@ gray = "#686177"
 "bg.base" = "bg"
 "bg.panel" = "bg_dark"
 "bg.code" = "bg_darker"
-"bg.highlight" = "bg_float"
+"bg.highlight" = "bg_statusline"
 "bg.elevated" = "bg_float"
 "bg.active" = "divider"
 "bg.selection" = "selection"
@@ -83,7 +84,7 @@ info = "cyan"
 "code.line_number" = "gray"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

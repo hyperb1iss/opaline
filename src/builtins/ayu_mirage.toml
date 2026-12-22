@@ -10,32 +10,33 @@ description = "Warm mid-tone dark scheme with soft golden accents"
 
 [palette]
 # Surface / background
-bg_deep = "#171b24"
+line = "#171b24"
 bg_sunk = "#181c26"
-bg_default = "#1f2430"
-bg_panel = "#242936"
-bg_popup = "#1c212c"
+bg_panel = "#1f2430"
+bg_editor = "#242936"
 bg_line = "#1a1f29"
-bg_highlight = "#282e3b"
+bg_popup = "#282e3b"
+bg_active = "#2d3445"
+bg_selection = "#2b4768"
 
 # Foreground
 fg_default = "#cccac2"
-fg_muted = "#707a8c"
-fg_subtle = "#565e6e"
+fg_muted = "#737d8f"
+fg_subtle = "#4b5362"
 
 # Accent
 accent = "#ffcc66"
 
 # Syntax
 syn_tag = "#5ccfe6"
-syn_func = "#ffd580"
+syn_func = "#ffcd66"
 syn_entity = "#73d0ff"
 syn_string = "#d5ff80"
 syn_regexp = "#95e6cb"
 syn_markup = "#f28779"
-syn_keyword = "#ffa759"
+syn_keyword = "#ffa659"
 syn_special = "#d9be98"
-syn_comment = "#5c6773"
+syn_comment = "#6e7c8f"
 syn_constant = "#dfbfff"
 syn_operator = "#f29e74"
 
@@ -48,16 +49,16 @@ error = "#ff6666"
 [tokens]
 "text.primary" = "fg_default"
 "text.secondary" = "fg_muted"
-"text.muted" = "fg_subtle"
+"text.muted" = "syn_comment"
 "text.dim" = "fg_subtle"
 
-"bg.base" = "bg_deep"
-"bg.panel" = "bg_default"
+"bg.base" = "bg_editor"
+"bg.panel" = "bg_panel"
 "bg.code" = "bg_sunk"
 "bg.highlight" = "bg_line"
-"bg.elevated" = "bg_panel"
-"bg.active" = "bg_highlight"
-"bg.selection" = "bg_highlight"
+"bg.elevated" = "bg_popup"
+"bg.active" = "bg_active"
+"bg.selection" = "bg_selection"
 
 "accent.primary" = "accent"
 "accent.secondary" = "syn_entity"
@@ -70,18 +71,18 @@ warning = "accent"
 info = "syn_entity"
 
 "border.focused" = "accent"
-"border.unfocused" = "bg_highlight"
+"border.unfocused" = "line"
 
 "code.keyword" = "syn_keyword"
 "code.function" = "syn_func"
 "code.string" = "syn_string"
 "code.number" = "syn_constant"
 "code.comment" = "syn_comment"
-"code.type" = "syn_tag"
+"code.type" = "syn_entity"
 "code.line_number" = "fg_subtle"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

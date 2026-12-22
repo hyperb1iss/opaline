@@ -16,6 +16,7 @@ bg2 = "#EFEBD4"
 bg3 = "#E6E2CC"
 bg4 = "#E0DCC7"
 bg5 = "#BDC3AF"
+bg_visual = "#EAEDC8"
 
 # Foreground
 fg = "#5C6A72"
@@ -41,12 +42,12 @@ grey2 = "#617161"
 "text.dim" = "grey0"
 
 "bg.base" = "bg0"
-"bg.panel" = "bg1"
-"bg.code" = "bg2"
-"bg.highlight" = "bg2"
-"bg.elevated" = "bg3"
-"bg.active" = "bg4"
-"bg.selection" = "bg3"
+"bg.panel" = "bg2"
+"bg.code" = "bg1"
+"bg.highlight" = "bg1"
+"bg.elevated" = "bg2"
+"bg.active" = "bg3"
+"bg.selection" = "bg_visual"
 
 "accent.primary" = "green"
 "accent.secondary" = "blue"
@@ -62,15 +63,15 @@ info = "blue"
 "border.unfocused" = "grey1"
 
 "code.keyword" = "red"
-"code.function" = "blue"
-"code.string" = "green"
-"code.number" = "orange"
+"code.function" = "green"
+"code.string" = "aqua"
+"code.number" = "purple"
 "code.comment" = "grey1"
 "code.type" = "yellow"
 "code.line_number" = "grey0"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

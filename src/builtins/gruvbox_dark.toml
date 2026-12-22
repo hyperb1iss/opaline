@@ -12,6 +12,7 @@ description = "Retro groove color scheme with warm earthy tones"
 # Backgrounds
 bg0_h = "#1d2021"
 bg0 = "#282828"
+bg0_s = "#32302f"
 bg1 = "#3c3836"
 bg2 = "#504945"
 bg3 = "#665c54"
@@ -51,13 +52,13 @@ orange_dim = "#d65d0e"
 "text.muted" = "fg3"
 "text.dim" = "fg4"
 
-"bg.base" = "bg0_h"
-"bg.panel" = "bg0"
-"bg.code" = "bg0"
+"bg.base" = "bg0"
+"bg.panel" = "bg0_s"
+"bg.code" = "bg0_h"
 "bg.highlight" = "bg1"
 "bg.elevated" = "bg2"
 "bg.active" = "bg3"
-"bg.selection" = "bg2"
+"bg.selection" = "bg3"
 
 "accent.primary" = "orange"
 "accent.secondary" = "aqua"
@@ -67,10 +68,10 @@ orange_dim = "#d65d0e"
 success = "green"
 error = "red"
 warning = "yellow"
-info = "aqua"
+info = "blue"
 
 "border.focused" = "orange"
-"border.unfocused" = "bg4"
+"border.unfocused" = "bg3"
 
 "code.keyword" = "red"
 "code.function" = "green"
@@ -81,7 +82,7 @@ info = "aqua"
 "code.line_number" = "bg4"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }
