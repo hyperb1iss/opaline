@@ -39,8 +39,11 @@ impl App {
     fn new() -> Self {
         let themes = list_available_themes();
         let theme = Theme::default();
+        let start = themes
+            .iter()
+            .position(|t| t.display_name == theme.meta.name);
         let mut list_state = ListState::default();
-        list_state.select(Some(0));
+        list_state.select(start.or(Some(0)));
         Self {
             themes,
             list_state,
