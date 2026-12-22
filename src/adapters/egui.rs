@@ -80,7 +80,7 @@ pub fn to_egui_visuals(theme: &Theme) -> Visuals {
     v.window_fill = bg_panel;
     v.faint_bg_color = bg_highlight;
     v.extreme_bg_color = extreme_bg.into();
-    v.code_bg_color = bg_code;
+    v.code.bg_color = bg_code;
     v.hyperlink_color = accent;
     v.warn_fg_color = theme.color("warning").into();
     v.error_fg_color = theme.color("error").into();

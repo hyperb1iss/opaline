@@ -23,10 +23,10 @@ These must be explicitly enabled:
 | `owo-colors`   | Zero-allocation terminal coloring: `Style` conversion, `OwoThemeExt`    | `owo-colors 4`                                                                                    |
 | `css`          | CSS custom properties + classes generation from tokens/styles/gradients | None                                                                                              |
 | `syntect`      | Syntax highlighting theme generation: `Color`, `StyleModifier`, `Theme` | `syntect 5`                                                                                       |
-| `egui`         | Immediate-mode GUI adapter: `Color32`, `Visuals` from theme tokens      | `egui 0.33`                                                                                       |
+| `egui`         | Immediate-mode GUI adapter: `Color32`, `Visuals` from theme tokens      | `egui 0.38`                                                                                       |
 | `iced`         | iced GUI adapter: `Color`, `Palette`, `Custom` theme from theme tokens  | `iced_core 0.14`                                                                                  |
 | `global-state` | Process-wide theme singleton: `current()`, `set_theme()`                | `parking_lot 0.12`                                                                                |
-| `discovery`    | User theme directory scanning: `app_theme_dirs()`, `theme_dirs()`       | `dirs 6`                                                                                          |
+| `discovery`    | User theme directory scanning: `app_theme_dirs()`, `theme_dirs()`       | `dirs 7`                                                                                          |
 | `widgets`      | Theme selector widget with live preview                                 | `ratatui 0.30`, `crossterm 0.29`, `unicode-width 0.2` (enables `ratatui`, `global-state`, and `builtin-themes`) |
 
 ## Configuration Examples
