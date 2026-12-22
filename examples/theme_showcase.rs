@@ -366,7 +366,7 @@ fn render_theme_meta(frame: &mut Frame, app: &App, area: Rect) {
         ]),
         Line::from(vec![
             Span::styled("  Author  ", label_style),
-            app.theme.span("file_path", author.to_string()),
+            app.theme.span("info_style", author.to_string()),
         ]),
         Line::from(vec![
             Span::styled("  Variant ", label_style),
