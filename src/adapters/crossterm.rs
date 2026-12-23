@@ -31,6 +31,9 @@ use unicode_segmentation::UnicodeSegmentation;
 
 impl From<OpalineColor> for Color {
     fn from(c: OpalineColor) -> Self {
+        if c.is_terminal_default() {
+            return Color::Reset;
+        }
         Color::Rgb {
             r: c.r,
             g: c.g,
@@ -41,11 +44,7 @@ impl From<OpalineColor> for Color {
 
 impl From<&OpalineColor> for Color {
     fn from(c: &OpalineColor) -> Self {
-        Color::Rgb {
-            r: c.r,
-            g: c.g,
-            b: c.b,
-        }
+        (*c).into()
     }
 }
 

@@ -12,6 +12,7 @@
 
 use owo_colors::Style;
 
+use crate::color::OpalineColor;
 use crate::style::OpalineStyle;
 use crate::theme::Theme;
 #[cfg(feature = "gradients")]
@@ -33,14 +34,30 @@ impl From<&OpalineStyle> for Style {
     }
 }
 
+fn with_fg(style: Style, c: OpalineColor) -> Style {
+    if c.is_terminal_default() {
+        style
+    } else {
+        style.truecolor(c.r, c.g, c.b)
+    }
+}
+
+fn with_bg(style: Style, c: OpalineColor) -> Style {
+    if c.is_terminal_default() {
+        style
+    } else {
+        style.on_truecolor(c.r, c.g, c.b)
+    }
+}
+
 fn build_owo_style(s: &OpalineStyle) -> Style {
     let mut style = Style::new();
 
     if let Some(fg) = s.fg {
-        style = style.truecolor(fg.r, fg.g, fg.b);
+        style = with_fg(style, fg);
     }
     if let Some(bg) = s.bg {
-        style = style.on_truecolor(bg.r, bg.g, bg.b);
+        style = with_bg(style, bg);
     }
     if s.bold {
         style = style.bold();
@@ -95,13 +112,11 @@ impl OwoThemeExt for Theme {
     }
 
     fn owo_fg(&self, token: &str) -> Style {
-        let c = self.color(token);
-        Style::new().truecolor(c.r, c.g, c.b)
+        with_fg(Style::new(), self.color(token))
     }
 
     fn owo_bg(&self, token: &str) -> Style {
-        let c = self.color(token);
-        Style::new().on_truecolor(c.r, c.g, c.b)
+        with_bg(Style::new(), self.color(token))
     }
 }
 

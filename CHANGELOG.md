@@ -38,6 +38,10 @@ different. Nothing in the token contract was added, renamed, or removed.
 - **`cli_colored()` and `cli_gradient()` take the name first**, like every other
   method on `Theme`: `theme.cli_colored("accent.primary", "text")`. Both
   arguments are strings, so the compiler won't flag a call in the old order.
+- `OpalineColor` has a private field, so build one with `OpalineColor::new()`
+  instead of a struct literal, and add `..` when you destructure it.
+  Serialized colors carry the field too: JSON from 0.4 still loads, bincode and
+  other formats without field names don't.
 - `ThemeSelector` moves with `Ctrl+P` and `Ctrl+N` as well as the arrows.
 - `OpalineError` is `#[non_exhaustive]`, and parse errors no longer repeat
   "TOML parse error".
@@ -50,6 +54,11 @@ different. Nothing in the token contract was added, renamed, or removed.
 - `OpalineColor::contrast_ratio()`, `ensure_contrast()`, and `luminance()`.
 - `Theme::missing_tokens()` and `missing_styles()`, plus an `ALL` list in each
   `opaline::names` module, for catching names a theme can't resolve.
+- **`terminal(...)` colors.** `"bg.base" = "terminal(bg0)"` leaves the
+  background to the terminal, so a transparent window stays transparent, and
+  uses `bg0` where a real color is needed. In code it is
+  `OpalineColor::terminal_default(fallback)`. See
+  [Terminal Colors](https://hyperb1iss.github.io/opaline/guide/terminal-colors).
 - **`Theme::id()`**: the id a theme was loaded under, so an app can save the
   user's choice without tracking it separately. `with_id()` sets it for a theme
   you build yourself.

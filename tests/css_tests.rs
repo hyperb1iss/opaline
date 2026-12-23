@@ -110,3 +110,14 @@ fn css_decorations_combined() {
     let css = opaline::generate_css_classes(&theme);
     assert!(css.contains("text-decoration: underline line-through;"));
 }
+
+#[test]
+fn a_terminal_default_is_its_fallback_in_css() {
+    let theme = Theme::builder("Clear")
+        .token(
+            "bg.base",
+            OpalineColor::terminal_default(OpalineColor::new(18, 18, 24)),
+        )
+        .build();
+    assert!(opaline::generate_css_vars(&theme).contains("--opaline-bg-base: #121218;"));
+}

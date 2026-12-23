@@ -25,6 +25,18 @@ fn color_ref_to_ratatui() {
 }
 
 #[test]
+fn a_terminal_default_resets() {
+    let default = OpalineColor::terminal_default(OpalineColor::BLACK);
+    assert_eq!(Color::from(default), Color::Reset);
+    assert_eq!(Color::from(&default), Color::Reset);
+    assert_eq!(Style::from(default).fg, Some(Color::Reset));
+
+    let style = Style::from(OpalineStyle::fg(OpalineColor::WHITE).with_bg(default));
+    assert_eq!(style.fg, Some(Color::Rgb(255, 255, 255)));
+    assert_eq!(style.bg, Some(Color::Reset));
+}
+
+#[test]
 fn color_to_ratatui_style() {
     let c = OpalineColor::new(80, 250, 123);
     let style: Style = c.into();

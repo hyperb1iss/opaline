@@ -127,3 +127,11 @@ fn empty_stops_panics() {
 fn empty_gradient_deserialization_fails() {
     assert!(serde_json::from_str::<Gradient>(r#"{"stops":[]}"#).is_err());
 }
+
+#[test]
+fn a_terminal_default_stop_paints_its_fallback() {
+    let clear = OpalineColor::terminal_default(OpalineColor::BLACK);
+    assert_eq!(Gradient::new(vec![clear]).at(0.5), OpalineColor::BLACK);
+    let fade = Gradient::new(vec![clear, OpalineColor::WHITE]).generate(3);
+    assert!(fade.iter().all(|c| !c.is_terminal_default()), "{fade:?}");
+}

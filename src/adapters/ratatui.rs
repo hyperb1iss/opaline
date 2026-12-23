@@ -25,20 +25,24 @@ use crate::theme::Theme;
 
 impl From<OpalineColor> for Color {
     fn from(c: OpalineColor) -> Self {
-        Color::Rgb(c.r, c.g, c.b)
+        if c.is_terminal_default() {
+            Color::Reset
+        } else {
+            Color::Rgb(c.r, c.g, c.b)
+        }
     }
 }
 
 impl From<&OpalineColor> for Color {
     fn from(c: &OpalineColor) -> Self {
-        Color::Rgb(c.r, c.g, c.b)
+        (*c).into()
     }
 }
 
 /// An `OpalineColor` can be used directly as a foreground `Style`.
 impl From<OpalineColor> for Style {
     fn from(c: OpalineColor) -> Self {
-        Style::default().fg(Color::Rgb(c.r, c.g, c.b))
+        Style::default().fg(c.into())
     }
 }
 
@@ -51,10 +55,10 @@ impl From<OpalineStyle> for Style {
         let mut style = Style::default();
 
         if let Some(fg) = s.fg {
-            style = style.fg(Color::Rgb(fg.r, fg.g, fg.b));
+            style = style.fg(fg.into());
         }
         if let Some(bg) = s.bg {
-            style = style.bg(Color::Rgb(bg.r, bg.g, bg.b));
+            style = style.bg(bg.into());
         }
 
         let modifiers = Modifier::from_bits_truncate(s.modifier_bits());
@@ -135,12 +139,7 @@ pub fn gradient_spans(text: &str, gradient: &Gradient) -> Vec<Span<'static>> {
     graphemes
         .into_iter()
         .zip(colors)
-        .map(|(grapheme, color)| {
-            Span::styled(
-                grapheme.to_string(),
-                Style::default().fg(Color::Rgb(color.r, color.g, color.b)),
-            )
-        })
+        .map(|(grapheme, color)| Span::styled(grapheme.to_string(), Style::from(color)))
         .collect()
 }
 
@@ -154,12 +153,7 @@ pub fn gradient_line(width: usize, ch: char, gradient: &Gradient) -> Vec<Span<'s
     let colors = gradient.generate(width);
     colors
         .into_iter()
-        .map(|color| {
-            Span::styled(
-                ch.to_string(),
-                Style::default().fg(Color::Rgb(color.r, color.g, color.b)),
-            )
-        })
+        .map(|color| Span::styled(ch.to_string(), Style::from(color)))
         .collect()
 }
 

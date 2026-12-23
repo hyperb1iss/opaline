@@ -142,3 +142,15 @@ fn gradient_string_unicode_grapheme_clusters() {
     assert!(output.contains("e\u{301}"));
     assert!(output.contains("🙂"));
 }
+
+#[test]
+fn a_terminal_default_adds_no_color() {
+    let default = OpalineColor::terminal_default(OpalineColor::BLACK);
+    let theme = Theme::builder("Clear").token("bg.base", default).build();
+    assert_eq!("hi".style(theme.owo_fg("bg.base")).to_string(), "hi");
+    assert_eq!("hi".style(theme.owo_bg("bg.base")).to_string(), "hi");
+
+    let style = OpalineStyle::fg(default).with_bg(default);
+    let output = "hi".style(owo_colors::Style::from(style)).to_string();
+    assert_eq!(output, "hi");
+}

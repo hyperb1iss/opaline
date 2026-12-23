@@ -13,36 +13,47 @@ fn theme() -> Theme {
         .build()
 }
 
-fn truecolor(c: OpalineColor) -> Option<Color> {
-    Some(Color::TrueColor {
+fn truecolor(c: OpalineColor) -> Color {
+    Color::TrueColor {
         r: c.r,
         g: c.g,
         b: c.b,
-    })
+    }
 }
 
 #[test]
 fn colors_apply_to_the_foreground_or_background() {
     let fg = "hi".theme_fg(PURPLE);
-    assert_eq!((fg.fgcolor, fg.bgcolor), (truecolor(PURPLE), None));
+    assert_eq!((fg.fgcolor, fg.bgcolor), (Some(truecolor(PURPLE)), None));
 
     let bg = "hi".theme_bg(NIGHT);
-    assert_eq!((bg.fgcolor, bg.bgcolor), (None, truecolor(NIGHT)));
+    assert_eq!((bg.fgcolor, bg.bgcolor), (None, Some(truecolor(NIGHT))));
 }
 
 #[test]
 fn styles_apply_colors_and_modifiers() {
     let styled = "hi".theme_style(&OpalineStyle::fg(PURPLE).with_bg(NIGHT).bold());
-    assert_eq!(styled.fgcolor, truecolor(PURPLE));
-    assert_eq!(styled.bgcolor, truecolor(NIGHT));
+    assert_eq!(styled.fgcolor, Some(truecolor(PURPLE)));
+    assert_eq!(styled.bgcolor, Some(truecolor(NIGHT)));
     assert!(styled.style.contains(colored::Styles::Bold));
+}
+
+#[test]
+fn a_terminal_default_adds_no_color() {
+    let default = OpalineColor::terminal_default(NIGHT);
+    assert_eq!("hi".theme_fg(default).fgcolor, None);
+    assert_eq!("hi".theme_bg(default).bgcolor, None);
+
+    let styled = "hi".theme_style(&OpalineStyle::fg(PURPLE).with_bg(default));
+    assert_eq!(styled.fgcolor, Some(truecolor(PURPLE)));
+    assert_eq!(styled.bgcolor, None);
 }
 
 #[test]
 fn theme_helpers_take_the_name_first() {
     let colored = theme().cli_colored("accent.primary", "important");
     assert_eq!(colored.input, "important");
-    assert_eq!(colored.fgcolor, truecolor(PURPLE));
+    assert_eq!(colored.fgcolor, Some(truecolor(PURPLE)));
     assert_eq!(theme().cli_rgb("accent.primary"), (225, 53, 255));
 }
 

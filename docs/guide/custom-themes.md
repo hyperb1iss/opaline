@@ -93,6 +93,8 @@ aurora = ["accent", "secondary", "green", "blue", "accent"]
 
 Keep the quotes around dotted names. Without them, TOML reads `accent.primary` as a nested table and the file won't load. Colors are always six-digit hex, `#rrggbb`.
 
+To keep a transparent terminal transparent, write `"bg.base" = "terminal(bg)"`. See [Terminal Colors](./terminal-colors.md).
+
 ## Loading Custom Themes
 
 ```rust no_run

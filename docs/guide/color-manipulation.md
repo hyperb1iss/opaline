@@ -4,7 +4,7 @@
 
 ## Methods
 
-The mixing methods take an `amount` clamped to `[0.0, 1.0]` and return a new `OpalineColor`.
+The mixing methods take an `amount` clamped to `[0.0, 1.0]` and return a new `OpalineColor`. A color left [to the terminal](./terminal-colors.md) is mixed from its fallback.
 
 ### `darken(amount)`
 

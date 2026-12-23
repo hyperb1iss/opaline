@@ -37,6 +37,11 @@ fn main() -> Result<(), ColorParseError> {
     // Contrast: WCAG 2 ratios, 1.0 to 21.0
     let label = purple.ensure_contrast(OpalineColor::WHITE, 4.5);
     assert!(label.contrast_ratio(OpalineColor::WHITE) >= 4.5);
+
+    // The terminal's own color, with a fallback for everything else
+    let clear = OpalineColor::terminal_default(OpalineColor::BLACK);
+    assert!(clear.is_terminal_default());
+    assert_eq!(clear.to_rgb(), OpalineColor::BLACK);
     Ok(())
 }
 ```

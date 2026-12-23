@@ -34,6 +34,9 @@ pub enum OpalineError {
     #[error("unresolved token '{token}' references '{reference}'")]
     UnresolvedToken { token: String, reference: String },
 
+    #[error("'{token}' needs a fallback color: terminal(#rrggbb) or terminal(name)")]
+    MissingFallback { token: String },
+
     #[error("theme not found: {name}")]
     ThemeNotFound { name: String },
 

@@ -184,3 +184,11 @@ mod gradient_tests {
         assert_eq!(bar.len(), 0);
     }
 }
+
+#[test]
+fn a_terminal_default_resets() {
+    let default = OpalineColor::terminal_default(OpalineColor::BLACK);
+    assert_eq!(Color::from(default), Color::Reset);
+    let style = ContentStyle::from(OpalineStyle::bg(default));
+    assert_eq!(style.background_color, Some(Color::Reset));
+}

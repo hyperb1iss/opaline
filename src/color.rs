@@ -15,34 +15,74 @@ pub enum ColorParseError {
 ///
 /// The fundamental color primitive in opaline. Constructed from hex strings
 /// (`#rrggbb`), direct RGB values, or resolved from theme tokens.
+///
+/// A color can also stand for the terminal's own default, so a theme can leave
+/// a transparent background alone. See
+/// [`terminal_default()`](Self::terminal_default).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct OpalineColor {
     pub r: u8,
     pub g: u8,
     pub b: u8,
+    // Always written: formats without field names, such as bincode, count on it.
+    #[serde(default)]
+    terminal_default: bool,
 }
 
 impl OpalineColor {
     /// Neutral gray, used as a fallback when a token cannot be resolved.
-    pub const FALLBACK: Self = Self {
-        r: 128,
-        g: 128,
-        b: 128,
-    };
+    pub const FALLBACK: Self = Self::new(128, 128, 128);
 
     /// Pure black.
-    pub const BLACK: Self = Self { r: 0, g: 0, b: 0 };
+    pub const BLACK: Self = Self::new(0, 0, 0);
 
     /// Pure white.
-    pub const WHITE: Self = Self {
-        r: 255,
-        g: 255,
-        b: 255,
-    };
+    pub const WHITE: Self = Self::new(255, 255, 255);
 
     /// Create a color from RGB components.
     pub const fn new(r: u8, g: u8, b: u8) -> Self {
-        Self { r, g, b }
+        Self {
+            r,
+            g,
+            b,
+            terminal_default: false,
+        }
+    }
+
+    /// The terminal's own foreground or background, whichever this color is
+    /// used for. Theme files write it as `terminal(bg0)`.
+    ///
+    /// The ratatui, crossterm, `colored`, and owo-colors adapters leave the
+    /// color to the terminal, which keeps a transparent or blurred window
+    /// showing through. Everything that needs a real color uses `fallback`:
+    /// color math, contrast, gradients, and the CSS, syntect, egui, and iced
+    /// adapters.
+    ///
+    /// ```rust
+    /// use opaline::{OpalineColor, Theme};
+    ///
+    /// // Let any theme's main background show the terminal through.
+    /// let mut theme = Theme::default();
+    /// let base = OpalineColor::terminal_default(theme.color("bg.base"));
+    /// theme.register_token("bg.base", base);
+    /// ```
+    #[must_use]
+    pub const fn terminal_default(fallback: Self) -> Self {
+        Self {
+            terminal_default: true,
+            ..fallback
+        }
+    }
+
+    /// Whether terminal adapters leave this color to the terminal.
+    pub const fn is_terminal_default(self) -> bool {
+        self.terminal_default
+    }
+
+    /// The plain RGB color, without the terminal default.
+    #[must_use]
+    pub const fn to_rgb(self) -> Self {
+        Self::new(self.r, self.g, self.b)
     }
 
     /// Parse a hex color string like `#rrggbb`.
@@ -64,7 +104,7 @@ impl OpalineColor {
         let b = u8::from_str_radix(&hex[5..7], 16)
             .map_err(|_| ColorParseError::InvalidHex(hex.to_string()))?;
 
-        Ok(Self { r, g, b })
+        Ok(Self::new(r, g, b))
     }
 
     /// Format as a `#rrggbb` hex string.
@@ -88,11 +128,11 @@ impl OpalineColor {
         let t = t.clamp(0.0, 1.0);
         let mix =
             |a: u8, b: u8| -> u8 { f32::from(a).mul_add(1.0 - t, f32::from(b) * t).round() as u8 };
-        Self {
-            r: mix(self.r, other.r),
-            g: mix(self.g, other.g),
-            b: mix(self.b, other.b),
-        }
+        Self::new(
+            mix(self.r, other.r),
+            mix(self.g, other.g),
+            mix(self.b, other.b),
+        )
     }
 
     /// Darken by mixing toward black. `amount` 0.0 = unchanged, 1.0 = pure black.
@@ -149,7 +189,8 @@ impl OpalineColor {
     }
 
     /// Shift toward white or black just far enough to reach `min_ratio`
-    /// against `background`. A color that already passes comes back unchanged.
+    /// against `background`. A color that already passes comes back unchanged,
+    /// except that a terminal default becomes its fallback.
     ///
     /// Moves toward whichever extreme contrasts more with the background, and
     /// returns that extreme when even it falls short of `min_ratio`.
@@ -165,7 +206,7 @@ impl OpalineColor {
     #[must_use]
     pub fn ensure_contrast(self, background: Self, min_ratio: f32) -> Self {
         if self.contrast_ratio(background) >= min_ratio {
-            return self;
+            return self.to_rgb();
         }
         let target =
             if Self::WHITE.contrast_ratio(background) >= Self::BLACK.contrast_ratio(background) {
@@ -212,7 +253,7 @@ impl FromStr for OpalineColor {
 
 impl From<(u8, u8, u8)> for OpalineColor {
     fn from((r, g, b): (u8, u8, u8)) -> Self {
-        Self { r, g, b }
+        Self::new(r, g, b)
     }
 }
 
@@ -224,7 +265,7 @@ impl From<OpalineColor> for (u8, u8, u8) {
 
 impl From<[u8; 3]> for OpalineColor {
     fn from([r, g, b]: [u8; 3]) -> Self {
-        Self { r, g, b }
+        Self::new(r, g, b)
     }
 }
 
@@ -238,10 +279,10 @@ impl From<OpalineColor> for [u8; 3] {
 #[allow(clippy::cast_possible_truncation, clippy::as_conversions)]
 impl From<u32> for OpalineColor {
     fn from(packed: u32) -> Self {
-        Self {
-            r: ((packed >> 16) & 0xFF) as u8,
-            g: ((packed >> 8) & 0xFF) as u8,
-            b: (packed & 0xFF) as u8,
-        }
+        Self::new(
+            ((packed >> 16) & 0xFF) as u8,
+            ((packed >> 8) & 0xFF) as u8,
+            (packed & 0xFF) as u8,
+        )
     }
 }

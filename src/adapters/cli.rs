@@ -3,7 +3,7 @@
 //! Provides extension traits to apply theme colors and styles to strings as
 //! ANSI true-color escape sequences, plus gradient rendering for CLI output.
 
-use colored::{ColoredString, Colorize};
+use colored::{Color, ColoredString, Colorize};
 
 use crate::color::OpalineColor;
 #[cfg(feature = "gradients")]
@@ -12,6 +12,15 @@ use crate::style::OpalineStyle;
 use crate::theme::Theme;
 #[cfg(feature = "gradients")]
 use unicode_segmentation::UnicodeSegmentation;
+
+/// The `colored` equivalent, or `None` to leave the terminal's default alone.
+fn ansi(color: OpalineColor) -> Option<Color> {
+    (!color.is_terminal_default()).then_some(Color::TrueColor {
+        r: color.r,
+        g: color.g,
+        b: color.b,
+    })
+}
 
 // ── String coloring ─────────────────────────────────────────────────────
 
@@ -29,23 +38,23 @@ pub trait ColoredExt {
 
 impl<S: AsRef<str>> ColoredExt for S {
     fn theme_fg(self, color: OpalineColor) -> ColoredString {
-        self.as_ref().truecolor(color.r, color.g, color.b)
+        let mut text = ColoredString::from(self.as_ref());
+        text.fgcolor = ansi(color);
+        text
     }
 
     fn theme_bg(self, color: OpalineColor) -> ColoredString {
-        self.as_ref().on_truecolor(color.r, color.g, color.b)
+        let mut text = ColoredString::from(self.as_ref());
+        text.bgcolor = ansi(color);
+        text
     }
 
     #[allow(clippy::needless_pass_by_value)]
     fn theme_style(self, style: &OpalineStyle) -> ColoredString {
         let mut result: ColoredString = self.as_ref().into();
 
-        if let Some(fg) = style.fg {
-            result = result.truecolor(fg.r, fg.g, fg.b);
-        }
-        if let Some(bg) = style.bg {
-            result = result.on_truecolor(bg.r, bg.g, bg.b);
-        }
+        result.fgcolor = style.fg.and_then(ansi);
+        result.bgcolor = style.bg.and_then(ansi);
         if style.bold {
             result = result.bold();
         }
@@ -96,8 +105,7 @@ impl ThemeCliExt for Theme {
     }
 
     fn cli_colored(&self, token: &str, text: &str) -> ColoredString {
-        let color = self.color(token);
-        text.truecolor(color.r, color.g, color.b)
+        text.theme_fg(self.color(token))
     }
 
     #[cfg(feature = "gradients")]
@@ -125,8 +133,7 @@ pub fn gradient_string(text: &str, gradient: &Gradient) -> String {
     let mut result = String::new();
 
     for (grapheme, color) in graphemes.into_iter().zip(colors) {
-        let colored = grapheme.truecolor(color.r, color.g, color.b);
-        result.push_str(&colored.to_string());
+        result.push_str(&grapheme.theme_fg(color).to_string());
     }
 
     result

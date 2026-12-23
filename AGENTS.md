@@ -9,7 +9,7 @@ A token-based theme engine for Rust applications.
 ```
 src/
   lib.rs              # Re-exports, crate docs
-  color.rs            # OpalineColor { r, g, b } + hex parsing + lerp + From conversions
+  color.rs            # OpalineColor { r, g, b, terminal default } + hex parsing + lerp + From conversions
   style.rs            # OpalineStyle { fg, bg, 9 modifiers } + merge + #[non_exhaustive]
   gradient.rs         # Gradient (multi-stop) + at(t) + generate(n) + try_new()
   error.rs            # OpalineError enum (thiserror)
@@ -88,7 +88,7 @@ cd docs && pnpm build                     # Build docs for deployment
 
 ## Key Types
 
-- `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate + contrast_ratio/ensure_contrast
+- `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate + contrast_ratio/ensure_contrast; `terminal_default(fallback)` leaves it to the terminal (`terminal(...)` in TOML)
 - `OpalineStyle` — Composed style (fg, bg, 9 modifiers) with builder pattern, `#[non_exhaustive]`
 - `Gradient` — Multi-stop color interpolation (new() panics, try_new() returns Result)
 - `Theme` — Fully resolved theme with `color()`, `style()`, `gradient()` + strict `try_*` variants; ratatui `span()`, `line()`, `text()`, `gradient_text()` (no trait import needed)

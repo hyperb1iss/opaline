@@ -12,6 +12,7 @@ Loading, resolving, and activating themes all fail with `opaline::OpalineError`.
 | `Parse`             | `path`, `source`     | Bad TOML, a missing `[meta]` or `name`, an unknown key, or an unquoted dotted name |
 | `InvalidColor`      | `token`, `source`    | A color isn't `#rrggbb`                                                            |
 | `UnresolvedToken`   | `token`, `reference` | A token, style, or gradient stop names something undefined                         |
+| `MissingFallback`   | `token`              | `terminal` has no color in parentheses, as in `terminal(#121218)`                  |
 | `CircularReference` | `token`, `chain`     | Tokens form a cycle, such as `a → b → a`                                           |
 | `ThemeNotFound`     | `name`               | A `load_theme_by_name*` function finds no theme with that id                       |
 | `EmptyGradient`     |                      | A gradient has no stops                                                            |

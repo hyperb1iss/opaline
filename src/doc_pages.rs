@@ -43,6 +43,7 @@ pages! {
     Ratatui => "docs/guide/ratatui.md",
     Styles => "docs/guide/styles.md",
     Syntect => "docs/guide/syntect.md",
+    TerminalColors => "docs/guide/terminal-colors.md",
     ThemeSelectorPage => "docs/guide/theme-selector.md",
     Themes => "docs/guide/themes.md",
     Tokens => "docs/guide/tokens.md",
