@@ -18,6 +18,12 @@ different. Nothing in the token contract was added, renamed, or removed.
   `bg.base`.
 - **SilkCircuit uses its v2 palette**, matching the current editor and terminal
   themes. Every text and code color clears 5:1 in all five variants.
+- **Inactive borders are much fainter in SilkCircuit.** `border.unfocused` drops
+  from 5.3:1 against the background to 1.6:1 in Neon, and from 7.7:1 to 1.6:1 in
+  Glow. Text drawn in that color nearly disappears, and nothing fails to
+  compile. Use `text.muted` for text, and give a ratatui `Block` a
+  `title_style()`, because a plain title takes the border's color.
+- **`bg.panel` is darker than `bg.base` in 32 of the 39 themes.** It was in 13.
 - **Syntax roles match upstream** in Rose Pine, Kanagawa, Everforest, GitHub,
   One Light, Ayu, and others. One Light had number and type swapped.
 - The `keyword` style uses `code.keyword`. It used `accent.primary`, a different
