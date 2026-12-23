@@ -295,7 +295,7 @@ fn theme_gradient_text_missing_gradient() {
 fn theme_gradient_text_empty_string() {
     let theme = test_theme();
     let line: Line = theme.gradient_text("sunset", "");
-    assert!(line.spans.is_empty());
+    assert_eq!(line.spans.len(), 0);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -332,7 +332,7 @@ fn gradient_spans_single_char() {
 fn gradient_spans_empty_text() {
     let grad = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
     let spans = opaline::adapters::ratatui::gradient_spans("", &grad);
-    assert!(spans.is_empty());
+    assert_eq!(spans.len(), 0);
 }
 
 #[test]
@@ -364,7 +364,7 @@ fn gradient_line_basic() {
 fn gradient_line_zero_width() {
     let grad = Gradient::new(vec![OpalineColor::FALLBACK]);
     let spans = opaline::adapters::ratatui::gradient_line(0, '\u{2500}', &grad);
-    assert!(spans.is_empty());
+    assert_eq!(spans.len(), 0);
 }
 
 #[test]
@@ -394,7 +394,7 @@ fn gradient_bar_returns_line() {
 fn gradient_bar_zero_width_empty() {
     let grad = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
     let line: Line = opaline::adapters::ratatui::gradient_bar(0, '\u{2588}', &grad);
-    assert!(line.spans.is_empty());
+    assert_eq!(line.spans.len(), 0);
 }
 
 #[cfg(all(feature = "cli", feature = "gradients"))]

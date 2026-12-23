@@ -61,7 +61,7 @@ fn at_clamps_above_one() {
 #[test]
 fn generate_zero_returns_empty() {
     let g = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
-    assert!(g.generate(0).is_empty());
+    assert_eq!(g.generate(0).len(), 0);
 }
 
 #[test]

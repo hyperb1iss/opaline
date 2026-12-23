@@ -125,7 +125,7 @@ fn gradient_string_empty() {
 
     let gradient = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
     let output = opaline::adapters::owo_colors::gradient_string("", &gradient);
-    assert!(output.is_empty());
+    assert_eq!(output.len(), 0);
 }
 
 #[cfg(feature = "gradients")]

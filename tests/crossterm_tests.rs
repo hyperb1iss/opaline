@@ -150,7 +150,7 @@ mod gradient_tests {
     fn gradient_styled_empty() {
         let gradient = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
         let styled = opaline::adapters::crossterm::gradient_styled("", &gradient);
-        assert!(styled.is_empty());
+        assert_eq!(styled.len(), 0);
     }
 
     #[test]
@@ -181,6 +181,6 @@ mod gradient_tests {
     fn gradient_bar_zero_width() {
         let gradient = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
         let bar = opaline::adapters::crossterm::gradient_bar(0, '█', &gradient);
-        assert!(bar.is_empty());
+        assert_eq!(bar.len(), 0);
     }
 }

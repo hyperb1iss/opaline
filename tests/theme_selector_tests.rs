@@ -73,7 +73,7 @@ fn wrap_text_splits_at_word_boundary() {
 #[test]
 fn wrap_text_returns_empty_for_blank_input() {
     let result = wrap_text("", 20);
-    assert!(result.is_empty());
+    assert_eq!(result.len(), 0);
 }
 
 #[test]
