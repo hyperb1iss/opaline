@@ -108,6 +108,8 @@ fn main() -> Result<(), OpalineError> {
 
 Each call parses and resolves the whole theme, so load once and keep the `Theme`.
 
+To remember the user's theme between runs, save `theme.id()`. Builtins and files have one (`dracula`, or `my-theme` for `my_theme.toml`); give a theme you build yourself one with `with_id()`.
+
 ## Strict Resolution
 
 If a token names a palette color that doesn't exist, or a style names an unknown token, loading fails with an error that says which one:

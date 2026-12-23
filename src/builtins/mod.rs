@@ -1,6 +1,6 @@
 use crate::loader;
 use crate::schema::ThemeVariant;
-use crate::theme::Theme;
+use crate::theme::{Theme, theme_id};
 
 // Pull in auto-generated constants, registry, and loader from build.rs
 include!(concat!(env!("OUT_DIR"), "/builtins_generated.rs"));
@@ -34,14 +34,9 @@ pub fn load_by_name(name: &str) -> Option<Theme> {
     let toml_str = generated_load_toml(name)?;
     Some(
         loader::load_from_str(toml_str, None)
-            .unwrap_or_else(|e| panic!("builtin theme '{name}' must be valid TOML: {e}")),
+            .unwrap_or_else(|e| panic!("builtin theme '{name}' must be valid TOML: {e}"))
+            .with_id(name),
     )
-}
-
-/// Theme id for a filename or a saved id: `rose_pine` and `rose-pine` name the
-/// same theme.
-pub(crate) fn theme_id(name: &str) -> String {
-    name.replace('_', "-")
 }
 
 /// Load the `SilkCircuit` Neon theme (the default).

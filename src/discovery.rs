@@ -43,7 +43,7 @@ pub(crate) fn theme_files(dir: &std::path::Path) -> Vec<(String, PathBuf)> {
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|ext| ext == "toml"))
         .filter_map(|path| {
-            let id = crate::builtins::theme_id(&path.file_stem()?.to_string_lossy());
+            let id = crate::theme::theme_id(&path.file_stem()?.to_string_lossy());
             Some((id, path))
         })
         .collect();

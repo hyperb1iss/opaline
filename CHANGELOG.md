@@ -50,6 +50,9 @@ different. Nothing in the token contract was added, renamed, or removed.
 - `OpalineColor::contrast_ratio()`, `ensure_contrast()`, and `luminance()`.
 - `Theme::missing_tokens()` and `missing_styles()`, plus an `ALL` list in each
   `opaline::names` module, for catching names a theme can't resolve.
+- **`Theme::id()`**: the id a theme was loaded under, so an app can save the
+  user's choice without tracking it separately. `with_id()` sets it for a theme
+  you build yourself.
 - `ThemeSelectorState::from_themes()` for apps that bundle their own themes,
   with `select_current()` and `restore_original()`.
 

@@ -239,6 +239,7 @@ fn from_themes_lists_only_the_given_themes_and_returns_their_ids() {
     let ctrl = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL);
     assert_eq!(state.handle_key(ctrl('n')), ThemeSelectorAction::Navigate);
     assert_eq!(current().meta.name, "House Dawn");
+    assert_eq!(current().id(), Some("house-dawn"));
     assert_eq!(state.handle_key(ctrl('n')), ThemeSelectorAction::Noop);
     assert_eq!(
         state.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),
@@ -266,6 +267,24 @@ fn select_current_starts_on_the_active_theme() {
     assert_eq!(
         state.selected_theme().map(|t| t.name.as_str()),
         Some("bravo")
+    );
+
+    set_theme((*previous).clone());
+}
+
+#[test]
+fn select_current_tells_themes_with_the_same_name_apart() {
+    let _guard = global_lock();
+    let previous = current();
+
+    set_theme(Theme::builder("Twin").build().with_id("second"));
+    let state = ThemeSelectorState::from_themes(
+        ["first", "second"].map(|id| (id, Theme::builder("Twin").build())),
+    )
+    .select_current();
+    assert_eq!(
+        state.selected_theme().map(|t| t.name.as_str()),
+        Some("second")
     );
 
     set_theme((*previous).clone());

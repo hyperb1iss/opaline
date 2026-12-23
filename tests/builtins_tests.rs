@@ -411,6 +411,7 @@ fn load_by_name_default_alias() {
     let default = builtins::load_by_name("default").expect("default loads");
     let neon = builtins::load_by_name("silkcircuit-neon").expect("neon loads");
     assert_eq!(default.meta.name, neon.meta.name);
+    assert_eq!(default.id(), Some("silkcircuit-neon"));
 }
 
 #[test]
@@ -418,6 +419,7 @@ fn load_by_name_accepts_the_filename_spelling() {
     for &(id, display) in builtins::builtin_names() {
         let theme = builtins::load_by_name(&id.replace('-', "_")).expect("loads");
         assert_eq!(theme.meta.name, display);
+        assert_eq!(theme.id(), Some(id));
     }
 }
 
@@ -648,6 +650,8 @@ fn discovered_ids_follow_the_builtin_naming_rule() {
     let matches: Vec<_> = listed.iter().filter(|t| t.name == "rose-pine").collect();
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].display_name, "My Rose Pine");
+    let loaded = matches[0].load().expect("loads");
+    assert_eq!(loaded.id(), Some("rose-pine"));
     assert_eq!(listed.len(), builtins::BUILTIN_COUNT, "shadows, not adds");
 
     // Ids saved by earlier releases used the raw file stem.
@@ -658,6 +662,7 @@ fn discovered_ids_follow_the_builtin_naming_rule() {
             "My Rose Pine",
             "loaded as {id}"
         );
+        assert_eq!(opaline::current().id(), Some("rose-pine"));
     }
 
     let _ = fs::remove_file(dir.join("rose_pine.toml"));

@@ -110,6 +110,7 @@ let found: bool = theme.has_gradient("primary");
 let names: Vec<&str> = theme.gradient_names();
 
 // Metadata
+let id: Option<&str> = theme.id(); // "silkcircuit-neon"; save this one
 let name: &str = &theme.meta.name;
 let author: Option<&str> = theme.meta.author.as_deref(); // also version, description
 let variant: ThemeVariant = theme.meta.variant;

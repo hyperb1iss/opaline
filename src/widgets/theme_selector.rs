@@ -93,8 +93,9 @@ impl ThemeSelectorState {
 
     /// Create a selector over exactly the themes you pass, as `(id, theme)`.
     ///
-    /// [`ThemeSelectorAction::Select`] hands back the id. Use this for themes
-    /// your app bundles, alone or next to the builtins:
+    /// [`ThemeSelectorAction::Select`] hands back the id, and so does
+    /// [`Theme::id()`] on the applied theme. Use this for themes your app
+    /// bundles, alone or next to the builtins:
     ///
     /// ```rust
     /// use opaline::{ThemeSelectorState, list_available_themes, load_from_str};
@@ -117,8 +118,10 @@ impl ThemeSelectorState {
             themes
                 .into_iter()
                 .map(|(id, theme)| {
+                    let id = id.into();
+                    let theme = theme.with_id(&id);
                     let info = ThemeInfo {
-                        name: id.into(),
+                        name: id,
                         display_name: theme.meta.name.clone(),
                         variant: theme.meta.variant,
                         author: theme.meta.author.clone().unwrap_or_default(),
@@ -169,10 +172,16 @@ impl ThemeSelectorState {
     /// Move the cursor to the active theme, if it is in the list.
     #[must_use]
     pub fn select_current(mut self) -> Self {
-        let name = &self.original_theme.meta.name;
-        if let Some(cursor) = self.filtered_indices.iter().position(|&idx| {
-            let info = &self.themes[idx];
-            info.display_name == *name || info.name == *name
+        let find = |matches: &dyn Fn(&ThemeInfo) -> bool| {
+            self.filtered_indices
+                .iter()
+                .position(|&idx| matches(&self.themes[idx]))
+        };
+        let current = &self.original_theme;
+        let by_id = find(&|info| current.id() == Some(info.name.as_str()));
+        if let Some(cursor) = by_id.or_else(|| {
+            let name = &current.meta.name;
+            find(&|info| info.display_name == *name || info.name == *name)
         }) {
             self.cursor = cursor;
             // Center the cursor in the viewport
