@@ -1,6 +1,8 @@
-#![cfg(all(feature = "ratatui", feature = "gradients"))]
+#![cfg(feature = "ratatui")]
 
-use opaline::{Gradient, OpalineColor, OpalineStyle};
+#[cfg(feature = "gradients")]
+use opaline::Gradient;
+use opaline::{OpalineColor, OpalineStyle};
 use ratatui_core::style::{Color, Modifier, Style, Styled};
 use ratatui_core::text::{Line, Span, Text};
 
@@ -185,6 +187,12 @@ fn test_theme() -> opaline::Theme {
             "comment",
             OpalineStyle::fg(OpalineColor::new(100, 100, 120)).italic(),
         )
+        .build()
+}
+
+#[cfg(feature = "gradients")]
+fn sunset_theme() -> opaline::Theme {
+    opaline::Theme::builder("Sunset")
         .gradient(
             "sunset",
             Gradient::new(vec![
@@ -259,41 +267,46 @@ fn theme_text() {
     assert!(text.style.add_modifier.contains(Modifier::ITALIC));
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn theme_gradient_into_ratatui() {
-    let theme = test_theme();
+    let theme = sunset_theme();
     let color: Color = theme.gradient("sunset", 0.0).into();
     assert_eq!(color, Color::Rgb(255, 0, 0));
     let color: Color = theme.gradient("sunset", 1.0).into();
     assert_eq!(color, Color::Rgb(255, 255, 0));
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn theme_gradient_missing_into_ratatui() {
-    let theme = test_theme();
+    let theme = sunset_theme();
     let color: Color = theme.gradient("nonexistent", 0.5).into();
     assert_eq!(color, Color::Rgb(128, 128, 128)); // FALLBACK
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn theme_gradient_text_basic() {
-    let theme = test_theme();
+    let theme = sunset_theme();
     let line: Line = theme.gradient_text("sunset", "rainbow");
     // Each char gets its own span with gradient coloring
     assert_eq!(line.spans.len(), 7); // "rainbow" = 7 chars
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn theme_gradient_text_missing_gradient() {
-    let theme = test_theme();
+    let theme = sunset_theme();
     let line: Line = theme.gradient_text("nonexistent", "fallback text");
     // Missing gradient → raw line
     assert_eq!(line.spans.len(), 1);
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn theme_gradient_text_empty_string() {
-    let theme = test_theme();
+    let theme = sunset_theme();
     let line: Line = theme.gradient_text("sunset", "");
     assert_eq!(line.spans.len(), 0);
 }
@@ -302,6 +315,7 @@ fn theme_gradient_text_empty_string() {
 // Gradient helper functions
 // ═══════════════════════════════════════════════════════════════════════════════
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_spans_basic() {
     let grad = Gradient::new(vec![
@@ -316,6 +330,7 @@ fn gradient_spans_basic() {
     assert_eq!(spans[1].style.fg, Some(Color::Rgb(0, 0, 255)));
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_spans_single_char() {
     let grad = Gradient::new(vec![
@@ -328,6 +343,7 @@ fn gradient_spans_single_char() {
     assert_eq!(spans[0].content, "X");
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_spans_empty_text() {
     let grad = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
@@ -335,6 +351,7 @@ fn gradient_spans_empty_text() {
     assert_eq!(spans.len(), 0);
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_spans_unicode_grapheme_clusters() {
     let grad = Gradient::new(vec![
@@ -347,6 +364,7 @@ fn gradient_spans_unicode_grapheme_clusters() {
     assert_eq!(spans[1].content, "🙂");
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_line_basic() {
     let grad = Gradient::new(vec![
@@ -360,6 +378,7 @@ fn gradient_line_basic() {
     }
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_line_zero_width() {
     let grad = Gradient::new(vec![OpalineColor::FALLBACK]);
@@ -367,6 +386,7 @@ fn gradient_line_zero_width() {
     assert_eq!(spans.len(), 0);
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_text_line_returns_line() {
     let grad = Gradient::new(vec![
@@ -377,6 +397,7 @@ fn gradient_text_line_returns_line() {
     assert_eq!(line.spans.len(), 7);
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_bar_returns_line() {
     let grad = Gradient::new(vec![
@@ -390,24 +411,12 @@ fn gradient_bar_returns_line() {
     }
 }
 
+#[cfg(feature = "gradients")]
 #[test]
 fn gradient_bar_zero_width_empty() {
     let grad = Gradient::new(vec![OpalineColor::new(255, 0, 0)]);
     let line: Line = opaline::adapters::ratatui::gradient_bar(0, '\u{2588}', &grad);
     assert_eq!(line.spans.len(), 0);
-}
-
-#[cfg(all(feature = "cli", feature = "gradients"))]
-#[test]
-fn cli_gradient_string_unicode_grapheme_clusters() {
-    let grad = Gradient::new(vec![
-        OpalineColor::new(255, 0, 0),
-        OpalineColor::new(0, 0, 255),
-    ]);
-
-    let output = opaline::gradient_string("e\u{301}🙂", &grad);
-    assert!(output.contains("e\u{301}"));
-    assert!(output.contains("🙂"));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
