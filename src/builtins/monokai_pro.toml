@@ -10,9 +10,10 @@ description = "The iconic Monokai color scheme — warm dark tones with vibrant 
 
 [palette]
 # Background shades
-bg_deep = "#19181a"
 bg_dark = "#221f22"
 bg_default = "#2d2a2e"
+bg_line = "#373438"
+bg_selection = "#434044"
 bg_light = "#403e41"
 bg_lighter = "#5b595c"
 
@@ -40,13 +41,13 @@ white = "#fcfcfa"
 "text.muted" = "fg_muted"
 "text.dim" = "fg_subtle"
 
-"bg.base" = "bg_deep"
-"bg.panel" = "bg_default"
-"bg.code" = "bg_dark"
-"bg.highlight" = "bg_light"
+"bg.base" = "bg_default"
+"bg.panel" = "bg_dark"
+"bg.code" = "bg_light"
+"bg.highlight" = "bg_line"
 "bg.elevated" = "bg_light"
 "bg.active" = "bg_lighter"
-"bg.selection" = "bg_light"
+"bg.selection" = "bg_selection"
 
 "accent.primary" = "red"
 "accent.secondary" = "blue"
@@ -67,10 +68,10 @@ info = "blue"
 "code.number" = "purple"
 "code.comment" = "comment"
 "code.type" = "blue"
-"code.line_number" = "fg_subtle"
+"code.line_number" = "bg_lighter"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

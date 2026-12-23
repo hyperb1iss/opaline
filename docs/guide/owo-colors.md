@@ -4,7 +4,7 @@ The `owo-colors` feature enables zero-allocation terminal coloring via [owo-colo
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["owo-colors"] }
+opaline = { version = "0.5", features = ["owo-colors"] }
 ```
 
 ## Style Conversion

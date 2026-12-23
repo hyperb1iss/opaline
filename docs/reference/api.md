@@ -1,322 +1,373 @@
 # API Reference
 
-This is an overview of Opaline's public API. For full docs.rs documentation, run `cargo doc --all-features --open`.
+A tour of the public API by example. Every snippet here compiles in CI. For full signatures and trait impls, see [docs.rs/opaline](https://docs.rs/opaline).
 
 ## Core Types
 
 ### `OpalineColor`
 
-An RGB color value with hex parsing, interpolation, and format conversions.
+An RGB color with public `r`, `g`, and `b` fields.
 
 ```rust
-use opaline::OpalineColor;
+use opaline::{ColorParseError, OpalineColor};
 
-// Construction
-let color = OpalineColor::new(225, 53, 255);
-let color = OpalineColor::from_hex("#e135ff")?;
-let color = OpalineColor::from((225, 53, 255));
-let color = OpalineColor::from([225, 53, 255]);
+fn main() -> Result<(), ColorParseError> {
+    // Construction
+    let purple = OpalineColor::new(225, 53, 255);
+    assert_eq!(purple, OpalineColor::from_hex("#e135ff")?);
+    assert_eq!(purple, "#e135ff".parse()?);
+    assert_eq!(purple, OpalineColor::from((225, 53, 255)));
+    assert_eq!(purple, OpalineColor::from([225, 53, 255]));
+    assert_eq!(purple, OpalineColor::from(0xe1_35ff));
 
-// Access
-let (r, g, b) = (color.r, color.g, color.b);
+    // Output
+    assert_eq!(purple.to_hex(), "#e135ff");
+    assert_eq!(purple.to_string(), "#e135ff");
+    assert_eq!(purple.to_rgb_tuple(), (225, 53, 255));
 
-// Interpolation (takes self by value)
-let mid = start.lerp(end, 0.5);
+    // Mixing: amounts run from 0.0 (unchanged) to 1.0
+    let shadow = purple.darken(0.3);
+    let glow = purple.lighten(0.2);
+    let faded = purple.desaturate(0.5);
+    let blend = purple.lerp(OpalineColor::BLACK, 0.5);
 
-// Display
-assert_eq!(format!("{color}"), "#e135ff");
+    // What missing tokens resolve to
+    assert_eq!(OpalineColor::FALLBACK, OpalineColor::new(128, 128, 128));
 
-// Constants
-OpalineColor::BLACK              // pure black
-OpalineColor::WHITE              // pure white
-OpalineColor::FALLBACK           // neutral gray (128, 128, 128)
+    // Contrast: WCAG 2 ratios, 1.0 to 21.0
+    let label = purple.ensure_contrast(OpalineColor::WHITE, 4.5);
+    assert!(label.contrast_ratio(OpalineColor::WHITE) >= 4.5);
 
-// Color manipulation
-color.darken(0.3)                // mix 30% toward black
-color.lighten(0.2)               // mix 20% toward white
-color.desaturate(0.5)            // mix 50% toward luminance gray
+    // The terminal's own color, with a fallback for everything else
+    let clear = OpalineColor::terminal_default(OpalineColor::BLACK);
+    assert!(clear.is_terminal_default());
+    assert_eq!(clear.to_rgb(), OpalineColor::BLACK);
+    Ok(())
+}
+```
+
+### `ColorDepth`
+
+What the ratatui, crossterm, `colored`, and owo-colors adapters convert colors to. See [Terminal Colors](../guide/terminal-colors.md).
+
+```rust
+use opaline::{ColorDepth, OpalineColor, TerminalColor, color_depth, set_color_depth};
+
+set_color_depth(ColorDepth::detect()); // whole process; TrueColor until you call it
+let depth: ColorDepth = color_depth();
+
+// Detection with your own variables
+let depth = ColorDepth::from_env(|name| (name == "TERM").then(|| "xterm-256color".into()));
+assert_eq!(depth, ColorDepth::Ansi256);
+
+// One color, without touching the setting
+let red = OpalineColor::new(255, 99, 99).at_depth(ColorDepth::Ansi16);
+assert_eq!(red, TerminalColor::Ansi(9));
 ```
 
 ### `OpalineStyle`
 
-A composed style with foreground, background, and 9 text modifiers.
+Optional `fg` and `bg` colors plus nine boolean modifiers. The struct is `#[non_exhaustive]`, so build it with methods.
 
 ```rust
-use opaline::OpalineStyle;
+use opaline::{OpalineColor, OpalineStyle};
 
-// Builder pattern
-let style = OpalineStyle::fg(color)
-    .with_bg(bg_color)
+let style = OpalineStyle::fg(OpalineColor::new(225, 53, 255)) // or ::bg(), ::new()
+    .with_bg(OpalineColor::BLACK)
     .bold()
+    .dim()
     .italic()
     .underline()
-    .dim()
-    .crossed_out()
+    .slow_blink()
+    .rapid_blink()
     .reversed()
     .hidden()
-    .rapid_blink()
-    .slow_blink();
+    .crossed_out();
+assert!(style.bold);
 
-// Static constructors
-let fg_only = OpalineStyle::fg(color);
-let empty = OpalineStyle::new();
-
-// Merge (overlay non-default fields)
-let merged = base.merge(&overlay);
+// Overlay colors win where set; modifiers from both sides apply
+let merged = style.merge(&OpalineStyle::fg(OpalineColor::WHITE));
+assert_eq!(merged.fg, Some(OpalineColor::WHITE));
 ```
 
 ### `Theme`
 
-A fully resolved theme with accessors for colors, styles, and gradients.
+Loading:
+
+```rust no_run
+use opaline::{OpalineError, Theme, load_by_name, load_from_file, load_from_str};
+
+fn main() -> Result<(), OpalineError> {
+    let theme: Theme = Theme::default();
+    let theme: Option<Theme> = load_by_name("dracula"); // builtins only
+    let theme: Theme = load_from_file("theme.toml")?;
+    let theme: Theme = load_from_str("[meta]\nname = \"Tiny\"", None)?;
+    Ok(())
+}
+```
+
+Reading:
 
 ```rust
-use opaline::Theme;
+use opaline::{Gradient, OpalineColor, OpalineStyle, Theme, ThemeVariant};
 
-// Construction
 let theme = Theme::default();
-let theme = Theme::builder("name").build();
-let theme = opaline::load_from_str(toml, None)?;
-let theme = opaline::load_from_file("path.toml")?;
-let theme = opaline::load_by_name("dracula").expect("theme exists");
 
-// Color access
-theme.color("token.name")           // OpalineColor (fallback on miss)
-theme.try_color("token.name")       // Option<OpalineColor>
-theme.has_token("token.name")       // bool
-theme.token_names()                 // Vec<&str>
-theme.palette_names()               // Vec<&str>
+// Colors: token names first, then palette names
+let color: OpalineColor = theme.color("accent.primary"); // neutral gray if missing
+let color: Option<OpalineColor> = theme.try_color("accent.primary");
+let found: bool = theme.has_token("accent.primary");
+let names: Vec<&str> = theme.token_names();
+let names: Vec<&str> = theme.palette_names();
 
-// Style access
-theme.style("name")                 // OpalineStyle (default on miss)
-theme.try_style("name")             // Option<&OpalineStyle>
-theme.has_style("name")             // bool
-theme.style_names()                 // Vec<&str>
+// Styles
+let style: OpalineStyle = theme.style("keyword"); // empty if missing
+let style: Option<&OpalineStyle> = theme.try_style("keyword");
+let found: bool = theme.has_style("keyword");
+let names: Vec<&str> = theme.style_names();
 
-// Gradient access (requires `gradients` feature)
-theme.gradient("name", 0.5)         // OpalineColor (fallback on miss)
-theme.try_gradient("name", 0.5)     // Option<OpalineColor>
-theme.get_gradient("name")          // Option<&Gradient>
-theme.has_gradient("name")          // bool
-theme.gradient_names()              // Vec<&str>
+// Gradients (`gradients` feature)
+let color: OpalineColor = theme.gradient("primary", 0.5); // neutral gray if missing
+let color: Option<OpalineColor> = theme.try_gradient("primary", 0.5);
+let gradient: Option<&Gradient> = theme.get_gradient("primary");
+let found: bool = theme.has_gradient("primary");
+let names: Vec<&str> = theme.gradient_names();
 
 // Metadata
-theme.meta.name                     // String
-theme.meta.author                   // Option<String>
-theme.meta.variant                  // ThemeVariant
-theme.is_dark()                     // bool
-theme.is_light()                    // bool
+let id: Option<&str> = theme.id(); // "silkcircuit-neon"; save this one
+let name: &str = &theme.meta.name;
+let author: Option<&str> = theme.meta.author.as_deref(); // also version, description
+let variant: ThemeVariant = theme.meta.variant;
+let dark: bool = theme.is_dark(); // and is_light()
+```
 
-// Token injection (app-level derivation)
-theme.register_default_token("name", color)   // insert if absent (TOML wins)
-theme.register_token("name", color)           // unconditional overwrite
-theme.register_default_style("name", style)   // insert if absent
-theme.register_style("name", style)           // unconditional overwrite
+Adding your own tokens and styles:
+
+```rust
+use opaline::{OpalineColor, OpalineStyle, Theme};
+
+let mut theme = Theme::default();
+let color = OpalineColor::new(225, 53, 255);
+
+// Kept only if the theme doesn't define the name already
+theme.register_default_token("nav.active", color);
+theme.register_default_style("nav_item", OpalineStyle::fg(color));
+
+// Always overwrites
+theme.register_token("nav.active", color);
+theme.register_style("nav_item", OpalineStyle::fg(color));
 ```
 
 ### `ThemeBuilder`
 
-Programmatic theme construction.
-
 ```rust
-use opaline::{OpalineColor, OpalineStyle, Theme, ThemeVariant};
+use opaline::{Gradient, OpalineColor, OpalineStyle, Theme, ThemeVariant};
 
 let accent = OpalineColor::new(225, 53, 255);
-let style = OpalineStyle::fg(accent).bold();
 
-Theme::builder("name")
+let theme: Theme = Theme::builder("name")
     .author("author")
     .variant(ThemeVariant::Dark)
     .version("1.0")
     .description("desc")
-    .palette("accent", accent)
+    .palette("purple", accent)
     .token("accent.primary", accent)
-    .style("keyword", style)
-    .build()                          // -> Theme
+    .style("keyword", OpalineStyle::fg(accent).bold())
+    .gradient("primary", Gradient::new(vec![accent, OpalineColor::WHITE]))
+    .build();
 ```
 
 ### `Gradient`
 
-Multi-stop color interpolation.
-
 ```rust
-use opaline::Gradient;
+use opaline::{Gradient, OpalineColor, OpalineError};
 
-let grad = Gradient::new(vec![color_a, color_b, color_c]);
-let grad = Gradient::try_new(vec![color_a])?;
+fn main() -> Result<(), OpalineError> {
+    let stops = vec![OpalineColor::BLACK, OpalineColor::WHITE];
+    let gradient = Gradient::try_new(stops)?; // new() panics on an empty list
 
-grad.at(0.5)           // OpalineColor at midpoint
-grad.generate(10)      // Vec<OpalineColor> evenly spaced
-grad.len()             // usize
-grad.stops()           // &[OpalineColor]
+    let middle: OpalineColor = gradient.at(0.5);
+    let steps: Vec<OpalineColor> = gradient.generate(10); // evenly spaced
+    let stops: &[OpalineColor] = gradient.stops();
+    assert_eq!(gradient.len(), 2);
+    Ok(())
+}
 ```
 
 ## Names Module
 
-Autocomplete-friendly constants for the standard theme contract. Use these instead of raw strings for typo prevention.
+Constants for the 28 tokens, 14 styles, and 5 gradients in the [token contract](./tokens). A typo becomes a compile error instead of a gray color.
 
 ```rust
-use opaline::names::{tokens, styles, gradients};
-
-theme.color(tokens::ACCENT_PRIMARY)     // OpalineColor
-theme.style(styles::KEYWORD)            // OpalineStyle
-theme.has_gradient(gradients::AURORA)    // bool
-```
-
-Modules: `names::tokens` (28 required constants), `names::styles` (14 required constants), `names::gradients` (5 constants).
-
-## Ratatui Integration
-
-Requires `ratatui` feature (default). No trait import needed; methods are inherent on `Theme`.
-
-### Theme Methods
-
-```rust
-// Colors/styles use Into conversions
-let color: ratatui::style::Color = theme.color("token").into();
-let style: ratatui::style::Style = theme.style("name").into();
-
-// Or pass theme.style() directly to widget methods (via Into<Style>)
-Block::bordered().style(theme.style("keyword"));
-
-// Text type builders
-theme.span("name", "text")             // ratatui::text::Span
-theme.line("name", "text")             // ratatui::text::Line
-theme.text("name", "text")             // ratatui::text::Text
-theme.gradient_text("name", "text")    // ratatui::text::Line (gradients feature)
-```
-
-### Gradient Helpers
-
-Requires `ratatui` + `gradients` features. Low-level free functions take a `&Gradient` directly:
-
-```rust
-use opaline::{gradient_spans, gradient_text_line, gradient_bar, gradient_line};
-
-let grad = theme.get_gradient("name").unwrap();
-
-gradient_spans("text", &grad)               // Vec<Span>
-gradient_text_line("text", &grad)            // Line
-gradient_bar(width, '█', &grad)              // Line (block chars)
-gradient_line(width, '─', &grad)             // Vec<Span>
-```
-
-## CLI Integration
-
-Requires `cli` feature.
-
-### `ThemeCliExt` Trait
-
-```rust
-use opaline::{Theme, ThemeCliExt};
+use opaline::Theme;
+use opaline::names::{gradients, styles, tokens};
 
 let theme = Theme::default();
-let rgb = theme.cli_rgb("token");              // (u8, u8, u8)
-let colored = theme.cli_colored("text", "token"); // ColoredString
-let rainbow = theme.cli_gradient("text", "aurora"); // String
-```
-
-### `ColoredExt` Trait
-
-```rust
-use opaline::{ColoredExt, OpalineColor, OpalineStyle};
-
-let color = OpalineColor::new(225, 53, 255);
-let style = OpalineStyle::fg(color).bold();
-
-"text".theme_fg(color)              // ColoredString
-"text".theme_bg(color)              // ColoredString
-"text".theme_style(&style)          // ColoredString
-```
-
-### Gradient String
-
-Requires `cli` + `gradients` features.
-
-```rust
-use opaline::{gradient_string, Theme};
-
-let theme = Theme::default();
-let grad = theme.get_gradient("name").unwrap();
-let rainbow = gradient_string("text", grad); // String
-```
-
-## Global State
-
-Requires the `global-state` feature. The `load_theme_by_name*` functions also require `builtin-themes`.
-
-```rust
-use opaline::{current, load_theme, load_theme_by_name, set_theme, Theme};
-
-let theme = current();                          // Arc<Theme>
-set_theme(Theme::default());                    // replace global theme
-load_theme(path)?;                              // load from file + set
-load_theme_by_name("dracula")?;                 // load builtin + set
-
-// With app-level derivation callback
-use opaline::load_theme_by_name_with;
-load_theme_by_name_with("dracula", |theme| {    // load + derive + set
-    theme.register_default_token("nav.bg", theme.color("bg.base").darken(0.1));
-})?;
-
-// App-specific discovery paths (requires `discovery` too)
-use opaline::{
-    load_theme_by_name_for_app,
-    load_theme_by_name_for_app_with,
-    load_theme_by_name_in_dirs,
-};
-load_theme_by_name_for_app("custom", "myapp")?;
-load_theme_by_name_for_app_with("custom", "myapp", |theme| {
-    theme.register_default_token("nav.bg", theme.color("bg.panel"));
-})?;
-load_theme_by_name_in_dirs("custom", [std::path::PathBuf::from("/tmp/themes")])?;
+let accent = theme.color(tokens::ACCENT_PRIMARY);
+let keyword = theme.style(styles::KEYWORD);
+assert!(theme.has_gradient(gradients::AURORA));
 ```
 
 ## Builtins
 
-Requires `builtin-themes` feature (default).
+Requires `builtin-themes` (default).
 
 ```rust
-use opaline::{load_by_name, list_available_themes, ThemeInfo};
+use opaline::{Theme, ThemeInfo, list_available_themes, load_by_name};
 
-let theme = load_by_name("nord").expect("builtin exists");
+let nord: Option<Theme> = load_by_name("nord");
 let themes: Vec<ThemeInfo> = list_available_themes();
+
+for info in &themes {
+    println!("{}: {} ({})", info.name, info.display_name, info.variant);
+}
+
+// Works for builtins and for themes found on disk
+let first: Option<Theme> = themes[0].load();
 ```
 
-## Widgets
+`ThemeInfo` has `name` (the id), `display_name`, `variant`, `author`, `description`, `builtin`, and `path` (set for themes found on disk). `"default"` is an alias for `"silkcircuit-neon"`.
 
-Requires `widgets` feature.
+## Global State
 
-```rust
-use opaline::{ThemeSelector, ThemeSelectorState, ThemeSelectorAction};
+Requires `global-state`. The `load_theme_by_name*` functions also need `builtin-themes`, and the ones that take an app name or directories need `discovery`.
 
-// Create state
-let state = ThemeSelectorState::new();
-let state = ThemeSelectorState::with_current_selected();
-let state = ThemeSelectorState::with_current_selected()
-    .with_derive(derive_fn);                   // app derivation for preview
+```rust no_run
+use std::path::Path;
+use std::sync::Arc;
 
-// Handle input
-let action = state.handle_key(key_event);      // ThemeSelectorAction
+use opaline::{
+    OpalineError, Theme, current, load_theme, load_theme_by_name, load_theme_by_name_for_app,
+    load_theme_by_name_for_app_with, load_theme_by_name_in_dirs, load_theme_by_name_with, set_theme,
+};
 
-// Query state
-state.selected_theme()                         // Option<&ThemeInfo>
-state.filter()                                 // &str
+fn derive(theme: &mut Theme) {
+    theme.register_default_token("nav.bg", theme.color("bg.panel"));
+}
 
-// Render
-let widget = ThemeSelector::new();
-let widget = ThemeSelector::new().title("Pick Theme");
-frame.render_stateful_widget(widget, area, &mut state);
+fn main() -> Result<(), OpalineError> {
+    let theme: Arc<Theme> = current();
+    set_theme(Theme::default());
+
+    // Each of these loads a theme and makes it the active one
+    load_theme(Path::new("theme.toml"))?;
+    load_theme_by_name("dracula")?;
+    load_theme_by_name_with("dracula", derive)?;
+    load_theme_by_name_for_app("my-theme", "myapp")?;
+    load_theme_by_name_for_app_with("my-theme", "myapp", derive)?;
+    load_theme_by_name_in_dirs("my-theme", ["themes"])?;
+    Ok(())
+}
 ```
-
-`ThemeSelectorAction` variants: `Navigate`, `Select(String)`, `Cancel`, `FilterChanged`, `Noop`.
 
 ## Discovery
 
-Requires `discovery` feature.
+Requires `discovery`. [Theme Discovery](../guide/custom-themes#theme-discovery) covers the directories and which theme wins when ids collide.
 
 ```rust
-use opaline::{app_theme_dirs, theme_dirs};
+use std::path::PathBuf;
 
-let dirs = app_theme_dirs("myapp");             // Vec<PathBuf>
-let dirs = theme_dirs();                        // Vec<PathBuf>
+use opaline::{
+    ThemeInfo, app_theme_dirs, list_available_themes_for_app, list_available_themes_in_dirs,
+    theme_dirs,
+};
+
+let shared: Vec<PathBuf> = theme_dirs();
+let shared_and_app: Vec<PathBuf> = app_theme_dirs("myapp");
+
+let themes: Vec<ThemeInfo> = list_available_themes_for_app("myapp");
+let themes: Vec<ThemeInfo> = list_available_themes_in_dirs(["themes"]);
 ```
+
+## Ratatui
+
+Requires `ratatui` (default). The gradient functions also need `gradients` (default).
+
+```rust
+use opaline::{Theme, gradient_bar, gradient_line, gradient_spans, gradient_text_line};
+use ratatui::style::{Color, Style};
+use ratatui::text::{Line, Span, Text};
+
+let theme = Theme::default();
+
+// Conversions
+let color: Color = theme.color("accent.primary").into();
+let style: Style = theme.style("keyword").into();
+
+// Styled text from a style name
+let span: Span = theme.span("keyword", "text");
+let line: Line = theme.line("keyword", "text");
+let text: Text = theme.text("keyword", "text");
+let line: Line = theme.gradient_text("aurora", "text");
+
+// The same from any gradient
+let gradient = theme.get_gradient("primary").expect("in every builtin");
+let spans: Vec<Span> = gradient_spans("text", gradient);
+let line: Line = gradient_text_line("text", gradient);
+let bar: Line = gradient_bar(40, '█', gradient);
+let rule: Vec<Span> = gradient_line(40, '─', gradient);
+```
+
+## ThemeSelector
+
+Requires `widgets`. The [ThemeSelector guide](../guide/theme-selector) has a complete app.
+
+```rust
+use opaline::{ThemeInfo, ThemeSelector, ThemeSelectorAction, ThemeSelectorState};
+use ratatui::Frame;
+use ratatui::crossterm::event::KeyEvent;
+
+fn on_key(state: &mut ThemeSelectorState, key: KeyEvent) {
+    match state.handle_key(key) {
+        ThemeSelectorAction::Select(id) => println!("picked {id}"),
+        ThemeSelectorAction::Cancel => println!("previous theme restored"),
+        ThemeSelectorAction::Navigate
+        | ThemeSelectorAction::FilterChanged
+        | ThemeSelectorAction::Noop => {}
+    }
+}
+
+fn draw(frame: &mut Frame, state: &mut ThemeSelectorState) {
+    let picker = ThemeSelector::new().title("Pick a theme");
+    frame.render_stateful_widget(picker, frame.area(), state);
+}
+
+let state = ThemeSelectorState::with_current_selected();
+let highlighted: Option<&ThemeInfo> = state.selected_theme();
+let filter: &str = state.filter();
+```
+
+## colored
+
+Requires `cli`.
+
+```rust
+use opaline::{ColoredExt, Theme, ThemeCliExt, gradient_string};
+
+let theme = Theme::default();
+
+// ThemeCliExt, on Theme
+let rgb: (u8, u8, u8) = theme.cli_rgb("accent.primary");
+println!("{}", theme.cli_colored("accent.primary", "text"));
+println!("{}", theme.cli_gradient("aurora", "text"));
+
+// ColoredExt, on strings
+println!("{}", "text".theme_fg(theme.color("success")));
+println!("{}", "text".theme_bg(theme.color("bg.panel")));
+println!("{}", "text".theme_style(&theme.style("keyword")));
+
+// Any gradient
+let gradient = theme.get_gradient("warm").expect("in every builtin");
+println!("{}", gradient_string("text", gradient));
+```
+
+## Other Adapters
+
+| Feature      | Entry points                                                             | Guide                             |
+| ------------ | ------------------------------------------------------------------------ | --------------------------------- |
+| `crossterm`  | `theme.crossterm_styled()`, `adapters::crossterm::gradient_styled()`     | [Crossterm](../guide/crossterm)   |
+| `owo-colors` | `OwoThemeExt`, `adapters::owo_colors::gradient_string()`                 | [owo-colors](../guide/owo-colors) |
+| `css`        | `generate_stylesheet()`, `generate_css_vars()`, `generate_css_classes()` | [CSS](../guide/css)               |
+| `syntect`    | `adapters::syntect::to_syntect_theme()`                                  | [syntect](../guide/syntect)       |
+| `egui`       | `adapters::egui::to_egui_visuals()`                                      | [egui](../guide/egui)             |
+| `iced`       | `adapters::iced::to_iced_custom()`, `to_iced_palette()`                  | [iced](../guide/iced)             |

@@ -1,30 +1,27 @@
 # Error Reference
 
-Opaline uses a single error enum for all failure modes. All errors implement `std::error::Error` via `thiserror`.
+Loading, resolving, and activating themes all fail with `opaline::OpalineError`. It implements `std::error::Error`, so `?` works in functions that return `Box<dyn Error>` or an `anyhow::Result`.
 
 ## `OpalineError`
 
-```rust
-use opaline::OpalineError;
-```
-
 ### Variants
 
-| Variant             | When                                   | Example                              |
-| ------------------- | -------------------------------------- | ------------------------------------ |
-| `Io`                | File operations fail                   | File not found, permission denied    |
-| `Parse`             | TOML syntax error                      | Missing closing quote, invalid table |
-| `InvalidColor`      | Hex string isn't a valid color         | `"#xyz"`, `"not-a-color"`            |
-| `UnresolvedToken`   | Token references unknown palette/token | `"accent.primary" = "nonexistent"`   |
-| `CircularReference` | Tokens form a cycle                    | `a → b → c → a`                      |
-| `ThemeNotFound`     | Name-based loading finds no theme      | `load_theme_by_name("nope")`         |
-| `EmptyGradient`     | Gradient has no stops                  | `gradient = []`                      |
+| Variant             | Fields               | When                                                                               |
+| ------------------- | -------------------- | ---------------------------------------------------------------------------------- |
+| `Io`                | `path`, `source`     | The file can't be read                                                             |
+| `Parse`             | `path`, `source`     | Bad TOML, a missing `[meta]` or `name`, an unknown key, or an unquoted dotted name |
+| `InvalidColor`      | `token`, `source`    | A color isn't `#rrggbb`                                                            |
+| `UnresolvedToken`   | `token`, `reference` | A token, style, or gradient stop names something undefined                         |
+| `MissingFallback`   | `token`              | `terminal` has no color in parentheses, as in `terminal(#121218)`                  |
+| `CircularReference` | `token`, `chain`     | Tokens form a cycle, such as `a → b → a`                                           |
+| `ThemeNotFound`     | `name`               | A `load_theme_by_name*` function finds no theme with that id                       |
+| `EmptyGradient`     |                      | A gradient has no stops                                                            |
+
+For a style or gradient, `token` says where the problem is: `keyword.fg` or `aurora[2]`.
 
 ### Handling
 
-All public functions that can fail return `Result<T, OpalineError>`:
-
-```rust
+```rust no_run
 use opaline::OpalineError;
 
 match opaline::load_from_file("theme.toml") {
@@ -44,26 +41,14 @@ match opaline::load_from_file("theme.toml") {
 }
 ```
 
-### Strict by Design
+Two lookups report failure differently. `load_by_name()` returns `None` for an unknown id, and `OpalineColor::from_hex()` returns a `ColorParseError`.
 
-Opaline's resolver is intentionally strict:
+### Strict at Load, Forgiving at Runtime
 
-- **No silent fallbacks.** If a token can't resolve, you get an error, not a default color.
-- **Cycle detection.** The resolver tracks the reference chain and errors on cycles.
-- **Early failure.** All validation happens at load time, not when you access a color.
+Every reference is checked while loading, so a theme that loads has no dangling names. Looking up a name the theme never defined is not an error:
 
-This means a theme that loads successfully is guaranteed to have all its references resolved correctly.
-
-::: tip
-For fallback-safe access at runtime, use the non-strict methods:
-
-- `theme.color("token")` returns a neutral gray fallback on miss
-- `theme.style("name")` returns the default style on miss
-- `theme.gradient("name", t)` returns a neutral gray fallback on miss
-
-For strict access that returns `Option`:
-
-- `theme.try_color("token")` returns `None` on miss
-- `theme.try_style("name")` returns `None` on miss
-- `theme.try_gradient("name", t)` returns `None` on miss
-  :::
+| Lookup                    | On a miss    | Returns `Option` instead      |
+| ------------------------- | ------------ | ----------------------------- |
+| `theme.color(name)`       | Neutral gray | `theme.try_color(name)`       |
+| `theme.style(name)`       | Empty style  | `theme.try_style(name)`       |
+| `theme.gradient(name, t)` | Neutral gray | `theme.try_gradient(name, t)` |

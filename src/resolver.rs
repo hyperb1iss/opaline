@@ -21,7 +21,8 @@ pub struct ResolvedTheme {
 ///
 /// The resolution pipeline:
 /// 1. **Palette**: Each value must be a literal hex string
-/// 2. **Tokens**: Recursive resolution — references palette names, other tokens, or hex
+/// 2. **Tokens**: Recursive resolution — references palette names, other tokens, or hex.
+///    `terminal(<any of those>)` leaves the color to the terminal
 /// 3. **Styles**: `fg`/`bg` resolved via tokens → palette → hex
 /// 4. **Gradients**: Each stop resolved via tokens → palette → hex
 pub fn resolve(theme_file: &ThemeFile) -> Result<ResolvedTheme, OpalineError> {
@@ -105,28 +106,75 @@ fn resolve_token(
         });
     };
 
-    let color = if value.starts_with('#') {
+    let color = resolve_token_value(name, value, raw, palette, resolved, chain)?;
+    resolved.insert(name.to_string(), color);
+    Ok(color)
+}
+
+fn resolve_token_value(
+    name: &str,
+    value: &str,
+    raw: &HashMap<String, String>,
+    palette: &HashMap<String, OpalineColor>,
+    resolved: &mut HashMap<String, OpalineColor>,
+    chain: &mut Vec<String>,
+) -> Result<OpalineColor, OpalineError> {
+    if let Some(fallback) = terminal_fallback(value) {
+        resolve_token_value(name, fallback, raw, palette, resolved, chain)
+            .map(OpalineColor::terminal_default)
+    } else if value.starts_with('#') {
         // Direct hex literal
         OpalineColor::from_hex(value).map_err(|source| OpalineError::InvalidColor {
             token: name.to_string(),
             source,
-        })?
-    } else if let Some(&palette_color) = palette.get(value.as_str()) {
+        })
+    } else if let Some(&palette_color) = palette.get(value) {
         // Palette reference
-        palette_color
-    } else if raw.contains_key(value.as_str()) {
+        Ok(palette_color)
+    } else if raw.contains_key(value) {
         // Token-to-token reference — recurse
-        resolve_token(value, raw, palette, resolved, chain)?
+        resolve_token(value, raw, palette, resolved, chain)
     } else {
         // Unresolvable reference — report error so theme authors get feedback
-        return Err(OpalineError::UnresolvedToken {
-            token: name.to_string(),
-            reference: value.clone(),
-        });
-    };
+        Err(unresolved(name, value))
+    }
+}
 
-    resolved.insert(name.to_string(), color);
-    Ok(color)
+/// The color inside `terminal(...)`, or `None` for any other value.
+fn terminal_fallback(value: &str) -> Option<&str> {
+    let inner = value.trim().strip_prefix("terminal(")?.strip_suffix(')')?;
+    Some(inner.trim()).filter(|color| !color.is_empty())
+}
+
+fn unresolved(site: &str, reference: &str) -> OpalineError {
+    let token = site.to_string();
+    if reference == "terminal" || reference.starts_with("terminal(") {
+        OpalineError::MissingFallback { token }
+    } else {
+        OpalineError::UnresolvedToken {
+            token,
+            reference: reference.to_string(),
+        }
+    }
+}
+
+/// Resolve a style color or gradient stop. `site` names it in errors.
+fn resolve_color(
+    site: &str,
+    value: &str,
+    palette: &HashMap<String, OpalineColor>,
+    tokens: &HashMap<String, OpalineColor>,
+) -> Result<OpalineColor, OpalineError> {
+    if let Some(fallback) = terminal_fallback(value) {
+        resolve_color(site, fallback, palette, tokens).map(OpalineColor::terminal_default)
+    } else if value.starts_with('#') {
+        OpalineColor::from_hex(value).map_err(|source| OpalineError::InvalidColor {
+            token: site.to_string(),
+            source,
+        })
+    } else {
+        resolve_named_color_ref(value, palette, tokens).ok_or_else(|| unresolved(site, value))
+    }
 }
 
 /// Resolve a named color reference from the combined token + palette namespace.
@@ -151,39 +199,14 @@ fn resolve_styles(
     let mut styles = HashMap::with_capacity(raw.len());
 
     for (name, def) in raw {
-        let fg = def.fg.as_ref().map(|r| {
-            if r.starts_with('#') {
-                OpalineColor::from_hex(r).map_err(|source| OpalineError::InvalidColor {
-                    token: format!("{name}.fg"),
-                    source,
-                })
-            } else {
-                resolve_named_color_ref(r, palette, tokens).ok_or_else(|| {
-                    OpalineError::UnresolvedToken {
-                        token: format!("{name}.fg"),
-                        reference: r.clone(),
-                    }
-                })
-            }
-        });
-        let fg = fg.transpose()?;
-
-        let bg = def.bg.as_ref().map(|r| {
-            if r.starts_with('#') {
-                OpalineColor::from_hex(r).map_err(|source| OpalineError::InvalidColor {
-                    token: format!("{name}.bg"),
-                    source,
-                })
-            } else {
-                resolve_named_color_ref(r, palette, tokens).ok_or_else(|| {
-                    OpalineError::UnresolvedToken {
-                        token: format!("{name}.bg"),
-                        reference: r.clone(),
-                    }
-                })
-            }
-        });
-        let bg = bg.transpose()?;
+        let color = |field: &str, value: &Option<String>| {
+            value
+                .as_deref()
+                .map(|value| resolve_color(&format!("{name}.{field}"), value, palette, tokens))
+                .transpose()
+        };
+        let fg = color("fg", &def.fg)?;
+        let bg = color("bg", &def.bg)?;
 
         styles.insert(
             name.clone(),
@@ -222,19 +245,7 @@ fn resolve_gradients(
 
         let mut colors = Vec::with_capacity(stops.len());
         for (i, stop) in stops.iter().enumerate() {
-            let color = if stop.starts_with('#') {
-                OpalineColor::from_hex(stop).map_err(|source| OpalineError::InvalidColor {
-                    token: format!("{name}[{i}]"),
-                    source,
-                })?
-            } else {
-                resolve_named_color_ref(stop, palette, tokens).ok_or_else(|| {
-                    OpalineError::UnresolvedToken {
-                        token: format!("{name}[{i}]"),
-                        reference: stop.clone(),
-                    }
-                })?
-            };
+            let color = resolve_color(&format!("{name}[{i}]"), stop, palette, tokens)?;
             colors.push(color);
         }
 

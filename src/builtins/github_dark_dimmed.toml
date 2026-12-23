@@ -10,25 +10,29 @@ description = "GitHub's signature dark dimmed theme"
 
 [palette]
 # Canvas / backgrounds
-canvas_default = "#22272e"
-canvas_overlay = "#2d333b"
-canvas_inset = "#1c2128"
-canvas_subtle = "#2d333b"
+canvas_default = "#212830"
+canvas_overlay = "#2a313c"
+canvas_inset = "#151b23"
+canvas_muted = "#262c36"
 
 # Foreground
-fg_default = "#adbac7"
-fg_muted = "#768390"
-fg_subtle = "#636e7b"
+fg_default = "#d1d7e0"
+fg_muted = "#b7bdc8"
+fg_subtle = "#9198a1"
+fg_disabled = "#656c76"
 fg_on_emphasis = "#cdd9e5"
 
 # Border
-border_default = "#444c56"
-border_muted = "#373e47"
+border_default = "#3d444d"
+control_active = "#2f363e"
+selection = "#2e4d78"
 
 # Scale colors — accent / semantic
 blue3 = "#6cb6ff"
 blue4 = "#539bf5"
 blue5 = "#4184e4"
+focus = "#478be6"
+blue_emphasis = "#316dca"
 green3 = "#6bc46d"
 green4 = "#57ab5a"
 red3 = "#ff938a"
@@ -41,10 +45,10 @@ orange4 = "#e0823d"
 purple3 = "#dcbdfb"
 purple4 = "#b083f0"
 pink3 = "#fc8dc7"
-coral3 = "#f79981"
+coral4 = "#ec775c"
 
 # Syntax (prettylights)
-syn_comment = "#768390"
+syn_comment = "#9198a1"
 syn_constant = "#6cb6ff"
 syn_entity = "#dcbdfb"
 syn_entity_tag = "#8ddb8c"
@@ -56,39 +60,39 @@ syn_variable = "#f69d50"
 "text.primary" = "fg_default"
 "text.secondary" = "fg_muted"
 "text.muted" = "fg_subtle"
-"text.dim" = "border_default"
+"text.dim" = "fg_disabled"
 
-"bg.base" = "canvas_inset"
-"bg.panel" = "canvas_default"
-"bg.code" = "canvas_inset"
-"bg.highlight" = "canvas_overlay"
-"bg.elevated" = "canvas_subtle"
-"bg.active" = "border_muted"
-"bg.selection" = "canvas_overlay"
+"bg.base" = "canvas_default"
+"bg.panel" = "canvas_inset"
+"bg.code" = "canvas_muted"
+"bg.highlight" = "canvas_muted"
+"bg.elevated" = "canvas_overlay"
+"bg.active" = "control_active"
+"bg.selection" = "selection"
 
 "accent.primary" = "blue4"
 "accent.secondary" = "purple3"
-"accent.tertiary" = "coral3"
-"accent.deep" = "blue3"
+"accent.tertiary" = "coral4"
+"accent.deep" = "blue_emphasis"
 
 success = "green4"
 error = "red5"
 warning = "yellow4"
-info = "blue3"
+info = "blue4"
 
-"border.focused" = "blue4"
-"border.unfocused" = "border_muted"
+"border.focused" = "focus"
+"border.unfocused" = "border_default"
 
 "code.keyword" = "syn_keyword"
 "code.function" = "syn_entity"
 "code.string" = "syn_string"
 "code.number" = "syn_constant"
 "code.comment" = "syn_comment"
-"code.type" = "yellow3"
+"code.type" = "syn_variable"
 "code.line_number" = "fg_subtle"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }
@@ -108,4 +112,4 @@ primary = ["blue4", "purple3"]
 warm = ["orange3", "yellow3"]
 success_gradient = ["green4", "green3"]
 error_gradient = ["red5", "red3"]
-aurora = ["blue4", "purple3", "coral3", "green3", "yellow3"]
+aurora = ["blue4", "purple3", "coral4", "green3", "yellow3"]

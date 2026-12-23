@@ -1,77 +1,59 @@
 # SilkCircuit Themes
 
-SilkCircuit is the signature theme family for Opaline, designed around the principle of **electric meets elegant**.
+SilkCircuit is Opaline's house family: electric meets elegant. All five variants use the [SilkCircuit v2 palette](https://github.com/hyperb1iss/silkcircuit), the same colors as its Neovim, VS Code, Ghostty, and Helix themes, so an Opaline app sits flush against a SilkCircuit terminal.
 
-## Neon (Default)
+## Neon (default)
 
-The flagship dark theme. Electric purple and neon cyan on a deep, slightly purple-shifted dark background.
+The flagship, at full intensity. Electric purple for keywords, neon cyan for anything you can act on, coral for numbers, all on a violet-black canvas.
 
-**Palette highlights:**
-
-| Role             | Color                                                                         | Hex       |
-| ---------------- | ----------------------------------------------------------------------------- | --------- |
-| Primary accent   | <span class="color-swatch" style="background:#e135ff"></span> Electric Purple | `#e135ff` |
-| Secondary accent | <span class="color-swatch" style="background:#80ffea"></span> Neon Cyan       | `#80ffea` |
-| Tertiary         | <span class="color-swatch" style="background:#ff6ac1"></span> Coral           | `#ff6ac1` |
-| Success          | <span class="color-swatch" style="background:#50fa7b"></span> Green           | `#50fa7b` |
-| Error            | <span class="color-swatch" style="background:#ff6363"></span> Red             | `#ff6363` |
-| Warning          | <span class="color-swatch" style="background:#f1fa8c"></span> Yellow          | `#f1fa8c` |
-| Background       | <span class="color-swatch" style="background:#121218"></span> Deep Dark       | `#121218` |
+<ThemeSample id="silkcircuit-neon" />
 
 ```rust
-let theme = opaline::load_by_name("silkcircuit-neon").unwrap();
-// or simply:
 let theme = opaline::Theme::default();
-```
-
-## Soft
-
-A muted, lower-contrast variant for extended coding sessions. Lavender and sage tones replace the electric palette.
-
-```rust
-let theme = opaline::load_by_name("silkcircuit-soft").unwrap();
-```
-
-## Glow
-
-Hot pink meets warm amber. Higher saturation with a warm color temperature.
-
-```rust
-let theme = opaline::load_by_name("silkcircuit-glow").unwrap();
+assert_eq!(theme.meta.name, "SilkCircuit Neon");
 ```
 
 ## Vibrant
 
-Maximum contrast. Magenta primary with electric blue secondary, for when you want your terminal to pop.
+Pure magenta and a greener cyan at 85% intensity. The one to pick when the terminal should pop.
+
+<ThemeSample id="silkcircuit-vibrant" />
+
+## Soft
+
+The 70% variant for long sessions. The same hues, pulled toward pastel on a warmer violet base.
+
+<ThemeSample id="silkcircuit-soft" />
+
+## Glow
+
+Fully saturated accents on black, for the highest contrast in the family.
+
+<ThemeSample id="silkcircuit-glow" />
+
+## Dawn (light)
+
+Deep purple and teal on lavender white. Every text and code color clears 5:1 against the canvas, so it holds up in a bright room.
+
+<ThemeSample id="silkcircuit-dawn" />
 
 ```rust
-let theme = opaline::load_by_name("silkcircuit-vibrant").unwrap();
+let dawn = opaline::load_by_name("silkcircuit-dawn").expect("builtin theme");
+assert!(dawn.is_light());
 ```
 
-## Dawn (Light)
+## Surfaces
 
-The light variant of SilkCircuit. Deep purple accents on a lavender-white background. Designed for bright environments and daylight coding.
+The family recesses its secondary panes and raises its popups:
 
-**Palette highlights:**
+| Token          | SilkCircuit color | Reads as                 |
+| -------------- | ----------------- | ------------------------ |
+| `bg.code`      | `bg_darker`       | Deepest: code blocks     |
+| `bg.panel`     | `bg_dark`         | Sidebars and status bars |
+| `bg.base`      | `bg`              | The canvas               |
+| `bg.elevated`  | `bg_float`        | Popups                   |
+| `bg.highlight` | `bg_statusline`   | Hovered rows             |
+| `bg.active`    | `divider`         | Pressed or active rows   |
+| `bg.selection` | `selection`       | Selected text            |
 
-| Role             | Color                                                                        | Hex       |
-| ---------------- | ---------------------------------------------------------------------------- | --------- |
-| Primary accent   | <span class="color-swatch" style="background:#7e2bd5"></span> Deep Purple    | `#7e2bd5` |
-| Secondary accent | <span class="color-swatch" style="background:#007f8e"></span> Teal           | `#007f8e` |
-| Background       | <span class="color-swatch" style="background:#faf8ff"></span> Lavender White | `#faf8ff` |
-| Text             | <span class="color-swatch" style="background:#2b2540"></span> Deep Indigo    | `#2b2540` |
-
-```rust
-let theme = opaline::load_by_name("silkcircuit-dawn").unwrap();
-assert!(theme.is_light());
-```
-
-## Design Principles
-
-SilkCircuit follows these design rules:
-
-1. **Purple-shifted darks.** Background hues lean slightly toward purple/blue rather than pure grey.
-2. **High-chroma accents.** Primary colors use near-maximum saturation.
-3. **Complementary pairs.** Primary and secondary accents sit across the color wheel.
-4. **Consistent luminance.** Text and UI elements maintain readable contrast ratios.
-5. **Gradient harmony.** Multi-stop gradients flow through analogous hues.
+Accents keep one job each across all five variants: purple is importance, cyan is interaction, coral is a value, green, yellow, and red are status.

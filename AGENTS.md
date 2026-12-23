@@ -9,14 +9,16 @@ A token-based theme engine for Rust applications.
 ```
 src/
   lib.rs              # Re-exports, crate docs
-  color.rs            # OpalineColor { r, g, b } + hex parsing + lerp + From conversions
+  color.rs            # OpalineColor { r, g, b, terminal default } + hex parsing + lerp + From conversions
   style.rs            # OpalineStyle { fg, bg, 9 modifiers } + merge + #[non_exhaustive]
   gradient.rs         # Gradient (multi-stop) + at(t) + generate(n) + try_new()
   error.rs            # OpalineError enum (thiserror)
   schema.rs           # ThemeFile, ThemeMeta, ThemeVariant, StyleDef (serde)
+  terminal.rs         # ColorDepth detection + process-wide depth, 256/16-color mapping
   resolver.rs         # Strict palette → token → style resolution with cycle detection
   loader.rs           # load_from_file(impl AsRef<Path>), load_from_str()
   theme.rs            # Theme struct + accessors + ThemeBuilder + global state
+  doc_pages.rs        # Doctest registry: README and docs snippets compile
   names.rs            # String constants for token/style/gradient contract names
   discovery.rs        # User theme directory scanning (app-specific)
   builtins/
@@ -40,6 +42,9 @@ tests/
   color_tests.rs      # Hex parsing, lerp, Display, FromStr
   style_tests.rs      # Builder, merge, all 9 modifiers, serde round-trip
   gradient_tests.rs   # Interpolation, generate, edge cases
+  terminal_tests.rs   # Color depth detection, 256/16-color mapping, theme readability
+  color_depth_tests.rs # The process-wide depth across all four terminal adapters
+  cli_tests.rs        # colored adapter: colors, styles, argument order
   resolver_tests.rs   # Pipeline, cycle detection, strict error paths
   loader_tests.rs     # TOML loading, error paths
   builtins_tests.rs   # Theme validation, token/style/gradient contracts (39 themes)
@@ -50,6 +55,7 @@ tests/
   syntect_tests.rs    # Color, StyleModifier, Theme generation
   egui_tests.rs       # Color32, Visuals, widget visuals, selection
   iced_tests.rs       # Color, Palette mapping, Extended palette, Custom theme
+  docs_tests.rs       # Docs pages are doctested and list every builtin
   theme_tests.rs      # register_default_token / register_default_style semantics
   theme_selector_tests.rs # Widget key handling, filter, Esc restore
 docs/                 # VitePress documentation site (SilkCircuit OKLCH theme)
@@ -81,12 +87,13 @@ cd docs && pnpm build                     # Build docs for deployment
 | `egui` | no | egui Visuals/Color32 adapter |
 | `iced` | no | iced Custom/Palette/Color adapter |
 | `global-state` | no | Process-wide current()/set_theme() |
-| `discovery` | no | Load user themes from ~/.config/ |
+| `discovery` | no | Load user themes from the platform config directory |
 | `widgets` | no | Theme selector widget with live preview |
 
 ## Key Types
 
-- `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate
+- `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate + contrast_ratio/ensure_contrast; `terminal_default(fallback)` leaves it to the terminal (`terminal(...)` in TOML)
+- `ColorDepth` / `TerminalColor`: what the terminal can show. The ratatui, crossterm, cli, and owo-colors adapters convert through `at_depth(color_depth())`
 - `OpalineStyle` — Composed style (fg, bg, 9 modifiers) with builder pattern, `#[non_exhaustive]`
 - `Gradient` — Multi-stop color interpolation (new() panics, try_new() returns Result)
 - `Theme` — Fully resolved theme with `color()`, `style()`, `gradient()` + strict `try_*` variants; ratatui `span()`, `line()`, `text()`, `gradient_text()` (no trait import needed)
@@ -109,7 +116,7 @@ Solarized (Dark, Light), One (Dark, Light)
 
 ## Conventions
 
-- Edition 2024, MSRV 1.85
+- Edition 2024, MSRV 1.88 (the `egui` feature needs 1.95; CI checks both)
 - MIT license
 - `unsafe_code = "forbid"`, `clippy::pedantic` deny
 - Tests in `tests/` directory, not inline `#[cfg(test)]`
@@ -123,7 +130,14 @@ Every builtin theme must define 28 core semantic tokens across these namespaces:
 `text.*`, `bg.*`, `accent.*`, `success/error/warning/info`,
 `border.*`, `code.*`
 
-Plus 14 required styles, 5 required gradients — enforced by contract tests.
+Plus 14 required styles, 5 required gradients, enforced by contract tests.
+
+`bg.base` must equal the upstream theme's editor background. Every builtin's
+canvas is pinned in `tests/builtins_tests.rs`, along with three invariants:
+`bg.highlight` differs from the canvas, panel, and popup surfaces; the four
+`text.*` steps never gain contrast as they recede; and the `keyword` style uses
+`code.keyword`. Credit the source and any deliberate deviation in
+`docs/themes/community.md`.
 
 App-specific semantics (git status, diff, mode indicators) are derived
 by consuming apps via `register_default_token()`, not baked into the core.
@@ -132,4 +146,5 @@ by consuming apps via `register_default_token()`, not baked into the core.
 
 Drop a `.toml` file in `src/builtins/`. It's auto-discovered at compile time.
 Use underscores in filenames (e.g. `rose_pine.toml` → id: `rose-pine`).
-Must pass all contract tests (tokens, styles, gradients).
+Must pass all contract tests (tokens, styles, gradients). Add its canvas to
+`CANVASES` in `tests/builtins_tests.rs` and its id to `docs/themes/community.md`.

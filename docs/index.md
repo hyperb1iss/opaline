@@ -16,22 +16,22 @@ hero:
 features:
   - icon: "\U0001F3A8"
     title: Token-Based Design
-    details: Three-layer resolution pipeline. Palette colors, semantic tokens, composed styles. Consistent and maintainable by design.
+    details: Ask for accent.primary, not a hex value. Palette colors feed semantic tokens, tokens feed styles, and your app works with every theme.
   - icon: "\U0001F308"
     title: 39 Builtin Themes
-    details: SilkCircuit, Catppuccin, GitHub, Monokai Pro, Ayu, Night Owl, Flexoki, Palenight, Dracula, Nord, Rose Pine, Gruvbox, Solarized, Tokyo Night, Kanagawa, Everforest, One
+    details: SilkCircuit, Catppuccin, Tokyo Night, Rose Pine, Gruvbox, Dracula, Nord, and 10 more families, each checked against its upstream source.
   - icon: "\U0001F4A0"
     title: Smooth Gradients
-    details: Multi-stop color gradients with linear interpolation. Perfect for progress bars, status indicators, and decorative elements.
+    details: Five named gradients in every theme, sampled at any point. Paint a title, a progress bar, or a divider.
   - icon: "\u26A1"
     title: Multi-Framework Adapters
     details: "First-class adapters for ratatui, egui, iced, crossterm, owo-colors, syntect, and CSS. One theme, every target."
   - icon: "\U0001F527"
     title: TOML-Driven
-    details: Define themes in clean TOML files. Palette, tokens, styles, and gradients all declaratively configured.
+    details: A theme is one readable file. Drop it in a config directory and your users can bring their own.
   - icon: "\U0001F6E1\uFE0F"
     title: Strict by Default
-    details: Cycle detection, strict resolution, compile-time theme embedding. Errors surface early, not at runtime.
+    details: Loading a theme catches bad hex, unknown names, and reference cycles, and tells you which token is at fault.
 ---
 
 <style>

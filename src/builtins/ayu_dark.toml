@@ -10,17 +10,19 @@ description = "Warm dark color scheme with golden accents"
 
 [palette]
 # Surface / background
-bg_deep = "#0b0e14"
-bg_default = "#0d1017"
-bg_panel = "#10141c"
-bg_popup = "#0f131a"
+bg_terminal = "#0b0e14"
+bg_sunk = "#0d1017"
+bg_editor = "#10141c"
+bg_popup = "#141821"
 bg_line = "#161a24"
-bg_highlight = "#1b1f29"
+line = "#1b1f29"
+bg_active = "#1e242f"
+bg_selection = "#193155"
 
 # Foreground
 fg_default = "#bfbdb6"
-fg_muted = "#5a6378"
-fg_subtle = "#454b5c"
+fg_muted = "#5c657b"
+fg_subtle = "#41495a"
 
 # Accent
 accent = "#e6b450"
@@ -34,7 +36,7 @@ syn_regexp = "#95e6cb"
 syn_markup = "#f07178"
 syn_keyword = "#ff8f40"
 syn_special = "#e6c08a"
-syn_comment = "#636e83"
+syn_comment = "#5a6673"
 syn_constant = "#d2a6ff"
 syn_operator = "#f29668"
 
@@ -47,16 +49,16 @@ error = "#d95757"
 [tokens]
 "text.primary" = "fg_default"
 "text.secondary" = "fg_muted"
-"text.muted" = "fg_subtle"
+"text.muted" = "syn_comment"
 "text.dim" = "fg_subtle"
 
-"bg.base" = "bg_deep"
-"bg.panel" = "bg_default"
-"bg.code" = "bg_panel"
+"bg.base" = "bg_editor"
+"bg.panel" = "bg_sunk"
+"bg.code" = "bg_sunk"
 "bg.highlight" = "bg_line"
 "bg.elevated" = "bg_popup"
-"bg.active" = "bg_highlight"
-"bg.selection" = "bg_highlight"
+"bg.active" = "bg_active"
+"bg.selection" = "bg_selection"
 
 "accent.primary" = "accent"
 "accent.secondary" = "syn_entity"
@@ -69,18 +71,18 @@ warning = "accent"
 info = "syn_entity"
 
 "border.focused" = "accent"
-"border.unfocused" = "bg_highlight"
+"border.unfocused" = "line"
 
 "code.keyword" = "syn_keyword"
 "code.function" = "syn_func"
 "code.string" = "syn_string"
 "code.number" = "syn_constant"
 "code.comment" = "syn_comment"
-"code.type" = "syn_tag"
+"code.type" = "syn_entity"
 "code.line_number" = "fg_subtle"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

@@ -45,7 +45,7 @@ impl Gradient {
         let t = t.clamp(0.0, 1.0);
 
         if self.stops.len() == 1 {
-            return self.stops[0];
+            return self.stops[0].to_rgb();
         }
 
         let segments = self.stops.len() - 1;

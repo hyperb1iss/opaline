@@ -156,6 +156,26 @@ fn visuals_do_not_force_global_text_override() {
 
 #[cfg(feature = "builtin-themes")]
 #[test]
+fn plain_labels_use_primary_text_and_weak_text_uses_muted() {
+    for &(id, _) in opaline::builtins::builtin_names() {
+        let theme = opaline::load_by_name(id).expect("loads");
+        let v = opaline::adapters::egui::to_egui_visuals(&theme);
+        assert_eq!(
+            v.text_color(),
+            Color32::from(theme.color("text.primary")),
+            "{id}: ui.label() must paint body text"
+        );
+        assert_eq!(
+            v.weak_text_color(),
+            Color32::from(theme.color("text.muted")),
+            "{id}: ui.weak() must paint muted text"
+        );
+        assert_eq!(v.code.bg_color, Color32::from(theme.color("bg.code")));
+    }
+}
+
+#[cfg(feature = "builtin-themes")]
+#[test]
 fn builtin_theme_converts_to_egui() {
     let theme = Theme::default();
     let v = opaline::adapters::egui::to_egui_visuals(&theme);

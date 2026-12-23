@@ -97,49 +97,18 @@ fn builtin_count_is_39() {
 
 // ── Token contract: every builtin has the required semantic tokens ────────
 
-const REQUIRED_TOKENS: &[&str] = &[
-    tokens::TEXT_PRIMARY,
-    tokens::TEXT_SECONDARY,
-    tokens::TEXT_MUTED,
-    tokens::TEXT_DIM,
-    tokens::BG_BASE,
-    tokens::BG_PANEL,
-    tokens::BG_CODE,
-    tokens::BG_HIGHLIGHT,
-    tokens::BG_ELEVATED,
-    tokens::BG_ACTIVE,
-    tokens::BG_SELECTION,
-    tokens::ACCENT_PRIMARY,
-    tokens::ACCENT_SECONDARY,
-    tokens::ACCENT_TERTIARY,
-    tokens::ACCENT_DEEP,
-    tokens::SUCCESS,
-    tokens::ERROR,
-    tokens::WARNING,
-    tokens::INFO,
-    tokens::BORDER_FOCUSED,
-    tokens::BORDER_UNFOCUSED,
-    tokens::CODE_KEYWORD,
-    tokens::CODE_FUNCTION,
-    tokens::CODE_STRING,
-    tokens::CODE_NUMBER,
-    tokens::CODE_COMMENT,
-    tokens::CODE_TYPE,
-    tokens::CODE_LINE_NUMBER,
-];
-
 #[test]
 fn contract_sizes_match_documentation() {
-    assert_eq!(REQUIRED_TOKENS.len(), 28);
-    assert_eq!(REQUIRED_STYLES.len(), 14);
-    assert_eq!(REQUIRED_GRADIENTS.len(), 5);
+    assert_eq!(tokens::ALL.len(), 28);
+    assert_eq!(styles::ALL.len(), 14);
+    assert_eq!(gradients::ALL.len(), 5);
 }
 
 #[test]
 fn all_builtins_have_required_tokens() {
     for &(id, _) in builtins::builtin_names() {
         let theme = builtins::load_by_name(id).expect("loads");
-        for &token in REQUIRED_TOKENS {
+        for &token in tokens::ALL {
             assert!(
                 theme.has_token(token),
                 "theme '{id}' missing required token: {token}"
@@ -147,23 +116,6 @@ fn all_builtins_have_required_tokens() {
         }
     }
 }
-
-const REQUIRED_STYLES: &[&str] = &[
-    styles::KEYWORD,
-    styles::LINE_NUMBER,
-    styles::CURSOR_LINE,
-    styles::SELECTED,
-    styles::ACTIVE_SELECTED,
-    styles::FOCUSED_BORDER,
-    styles::UNFOCUSED_BORDER,
-    styles::SUCCESS_STYLE,
-    styles::ERROR_STYLE,
-    styles::WARNING_STYLE,
-    styles::INFO_STYLE,
-    styles::DIMMED,
-    styles::MUTED,
-    styles::INLINE_CODE,
-];
 
 const FORBIDDEN_LEGACY_TOKENS: &[&str] = &[
     "git.staged",
@@ -204,7 +156,7 @@ const FORBIDDEN_LEGACY_STYLES: &[&str] = &[
 fn all_builtins_have_required_styles() {
     for &(id, _) in builtins::builtin_names() {
         let theme = builtins::load_by_name(id).expect("loads");
-        for &style in REQUIRED_STYLES {
+        for &style in styles::ALL {
             assert!(
                 theme.has_style(style),
                 "theme '{id}' missing required style: {style}"
@@ -234,20 +186,12 @@ fn builtins_do_not_embed_legacy_app_tokens_or_styles() {
     }
 }
 
-const REQUIRED_GRADIENTS: &[&str] = &[
-    gradients::PRIMARY,
-    gradients::WARM,
-    gradients::SUCCESS_GRADIENT,
-    gradients::ERROR_GRADIENT,
-    gradients::AURORA,
-];
-
 #[cfg(feature = "gradients")]
 #[test]
 fn all_builtins_have_required_gradients() {
     for &(id, _) in builtins::builtin_names() {
         let theme = builtins::load_by_name(id).expect("loads");
-        for &gradient in REQUIRED_GRADIENTS {
+        for &gradient in gradients::ALL {
             assert!(
                 theme.has_gradient(gradient),
                 "theme '{id}' missing required gradient: {gradient}"
@@ -278,6 +222,140 @@ fn catppuccin_flavors_map_base_to_main_background() {
 }
 
 // ── Variant correctness ──────────────────────────────────────────────────
+
+/// Upstream's editor background for every builtin. An app paints `bg.base`
+/// first, so a wrong value here is the difference between sitting flush in the
+/// user's terminal and floating on a slightly different rectangle.
+const CANVASES: &[(&str, &str)] = &[
+    ("ayu-dark", "#10141c"),
+    ("ayu-light", "#fcfcfc"),
+    ("ayu-mirage", "#242936"),
+    ("catppuccin-frappe", "#303446"),
+    ("catppuccin-latte", "#eff1f5"),
+    ("catppuccin-macchiato", "#24273a"),
+    ("catppuccin-mocha", "#1e1e2e"),
+    ("dracula", "#282a36"),
+    ("everforest-dark", "#2d353b"),
+    ("everforest-light", "#fdf6e3"),
+    ("flexoki-dark", "#100f0f"),
+    ("flexoki-light", "#fffcf0"),
+    ("github-dark-dimmed", "#212830"),
+    ("github-light", "#ffffff"),
+    ("gruvbox-dark", "#282828"),
+    ("gruvbox-light", "#fbf1c7"),
+    ("kanagawa-dragon", "#181616"),
+    ("kanagawa-lotus", "#f2ecbc"),
+    ("kanagawa-wave", "#1f1f28"),
+    ("light-owl", "#fbfbfb"),
+    ("monokai-pro", "#2d2a2e"),
+    ("night-owl", "#011627"),
+    ("nord", "#2e3440"),
+    ("one-dark", "#282c34"),
+    ("one-light", "#fafafa"),
+    ("palenight", "#292d3e"),
+    ("rose-pine", "#191724"),
+    ("rose-pine-dawn", "#faf4ed"),
+    ("rose-pine-moon", "#232136"),
+    ("silkcircuit-dawn", "#faf8ff"),
+    ("silkcircuit-glow", "#0a0816"),
+    ("silkcircuit-neon", "#12101a"),
+    ("silkcircuit-soft", "#1a1626"),
+    ("silkcircuit-vibrant", "#0f0c1a"),
+    ("solarized-dark", "#002b36"),
+    ("solarized-light", "#fdf6e3"),
+    ("tokyo-night", "#1a1b26"),
+    ("tokyo-night-moon", "#222436"),
+    ("tokyo-night-storm", "#24283b"),
+];
+
+#[test]
+fn every_canvas_matches_upstream() {
+    assert_eq!(CANVASES.len(), builtins::BUILTIN_COUNT);
+    for &(id, canvas) in CANVASES {
+        let theme = builtins::load_by_name(id).expect("loads");
+        assert_eq!(theme.color("bg.base").to_hex(), canvas, "{id} bg.base");
+    }
+}
+
+#[test]
+fn highlighted_rows_stand_out_on_every_surface() {
+    // Solarized defines two background tones in total, so one of them has to
+    // serve every surface above the canvas.
+    let two_tone = ["solarized-dark", "solarized-light"];
+    for &(id, _) in builtins::builtin_names() {
+        let theme = builtins::load_by_name(id).expect("loads");
+        let highlight = theme.color("bg.highlight");
+        assert_ne!(highlight, theme.color("bg.base"), "{id} bg.base");
+        if !two_tone.contains(&id) {
+            assert_ne!(highlight, theme.color("bg.panel"), "{id} bg.panel");
+            assert_ne!(highlight, theme.color("bg.elevated"), "{id} bg.elevated");
+        }
+    }
+}
+
+#[test]
+fn text_steps_never_gain_contrast_as_they_recede() {
+    let ladder = ["text.primary", "text.secondary", "text.muted", "text.dim"];
+    for &(id, _) in builtins::builtin_names() {
+        let theme = builtins::load_by_name(id).expect("loads");
+        let canvas = theme.color("bg.base");
+        for pair in ladder.windows(2) {
+            let [stronger, weaker] =
+                [pair[0], pair[1]].map(|token| (token, theme.color(token).contrast_ratio(canvas)));
+            assert!(
+                stronger.1 >= weaker.1,
+                "{id}: {} ({:.2}) reads weaker than {} ({:.2})",
+                stronger.0,
+                stronger.1,
+                weaker.0,
+                weaker.1
+            );
+        }
+    }
+}
+
+#[test]
+fn keyword_style_uses_the_keyword_color() {
+    for &(id, _) in builtins::builtin_names() {
+        let theme = builtins::load_by_name(id).expect("loads");
+        assert_eq!(
+            theme.style("keyword").fg,
+            Some(theme.color("code.keyword")),
+            "{id}"
+        );
+    }
+}
+
+/// Roles that were swapped or borrowed from a neighbor before 0.5.
+#[test]
+fn syntax_roles_match_upstream() {
+    for (id, token, hex) in [
+        ("one-light", "code.number", "#986801"),
+        ("one-light", "code.type", "#c18401"),
+        ("rose-pine", "code.keyword", "#31748f"),
+        ("kanagawa-wave", "code.type", "#7aa89f"),
+    ] {
+        let theme = builtins::load_by_name(id).expect("loads");
+        assert_eq!(theme.color(token).to_string(), hex, "{id} {token}");
+    }
+}
+
+#[test]
+fn silkcircuit_text_and_code_clear_five_to_one() {
+    let family = builtins::builtin_names()
+        .iter()
+        .filter(|(id, _)| id.starts_with("silkcircuit"));
+    for &(id, _) in family {
+        let theme = builtins::load_by_name(id).expect("loads");
+        let base = theme.color("bg.base");
+        for &token in tokens::ALL {
+            if token.starts_with("text.") || token.starts_with("code.") {
+                let ratio = theme.color(token).contrast_ratio(base);
+                assert!(ratio >= 5.0, "{id} {token}: {ratio:.2}");
+            }
+        }
+    }
+}
 
 #[test]
 fn light_themes_marked_correctly() {
@@ -333,6 +411,16 @@ fn load_by_name_default_alias() {
     let default = builtins::load_by_name("default").expect("default loads");
     let neon = builtins::load_by_name("silkcircuit-neon").expect("neon loads");
     assert_eq!(default.meta.name, neon.meta.name);
+    assert_eq!(default.id(), Some("silkcircuit-neon"));
+}
+
+#[test]
+fn load_by_name_accepts_the_filename_spelling() {
+    for &(id, display) in builtins::builtin_names() {
+        let theme = builtins::load_by_name(&id.replace('-', "_")).expect("loads");
+        assert_eq!(theme.meta.name, display);
+        assert_eq!(theme.id(), Some(id));
+    }
 }
 
 #[test]
@@ -534,5 +622,94 @@ accent = "#abcdef"
     let _ = fs::remove_file(base_dir.join("shared.toml"));
     let _ = fs::remove_file(app_dir.join("shared.toml"));
 
+    opaline::set_theme((*previous).clone());
+}
+
+#[cfg(all(
+    feature = "builtin-themes",
+    feature = "discovery",
+    feature = "global-state"
+))]
+#[test]
+fn discovered_ids_follow_the_builtin_naming_rule() {
+    let _guard = global_lock();
+    let previous = opaline::current();
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("time went backwards")
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("opaline-ids-{unique}"));
+    fs::create_dir_all(&dir).expect("create theme dir");
+    fs::write(
+        dir.join("rose_pine.toml"),
+        "[meta]\nname = \"My Rose Pine\"\n\n[palette]\nrose = \"#ebbcba\"\n",
+    )
+    .expect("write theme");
+
+    let listed = builtins::list_available_themes_in_dirs([dir.clone()]);
+    let matches: Vec<_> = listed.iter().filter(|t| t.name == "rose-pine").collect();
+    assert_eq!(matches.len(), 1);
+    assert_eq!(matches[0].display_name, "My Rose Pine");
+    let loaded = matches[0].load().expect("loads");
+    assert_eq!(loaded.id(), Some("rose-pine"));
+    assert_eq!(listed.len(), builtins::BUILTIN_COUNT, "shadows, not adds");
+
+    // Ids saved by earlier releases used the raw file stem.
+    for id in ["rose-pine", "rose_pine"] {
+        opaline::load_theme_by_name_in_dirs(id, [dir.clone()]).expect("custom theme loads");
+        assert_eq!(
+            opaline::current().meta.name,
+            "My Rose Pine",
+            "loaded as {id}"
+        );
+        assert_eq!(opaline::current().id(), Some("rose-pine"));
+    }
+
+    let _ = fs::remove_file(dir.join("rose_pine.toml"));
+    let _ = fs::remove_dir(&dir);
+    opaline::set_theme((*previous).clone());
+}
+
+/// Directory order is up to the filesystem: some list oldest first, some
+/// newest first. Alternate which spelling is written first so neither passes
+/// by luck.
+#[cfg(all(
+    feature = "builtin-themes",
+    feature = "discovery",
+    feature = "global-state"
+))]
+#[test]
+fn both_spellings_in_one_dir_resolve_the_same_way_every_time() {
+    let _guard = global_lock();
+    let previous = opaline::current();
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("time went backwards")
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("opaline-spellings-{unique}"));
+    fs::create_dir_all(&dir).expect("create theme dir");
+    for i in 0..12 {
+        let mut stems = [format!("my_{i}"), format!("my-{i}")];
+        stems.rotate_left(i % 2);
+        for stem in stems {
+            fs::write(
+                dir.join(format!("{stem}.toml")),
+                format!("[meta]\nname = \"{stem}\"\n"),
+            )
+            .expect("write theme");
+        }
+    }
+
+    let listed = builtins::list_available_themes_in_dirs([dir.clone()]);
+    for i in 0..12 {
+        let id = format!("my-{i}");
+        let winner = format!("my_{i}");
+        let info = listed.iter().find(|t| t.name == id).expect("listed");
+        assert_eq!(info.display_name, winner);
+        opaline::load_theme_by_name_in_dirs(&id, [dir.clone()]).expect("loads");
+        assert_eq!(opaline::current().meta.name, winner);
+    }
+
+    let _ = fs::remove_dir_all(&dir);
     opaline::set_theme((*previous).clone());
 }

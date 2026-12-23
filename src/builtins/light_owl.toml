@@ -12,15 +12,15 @@ description = "Clean light companion to Night Owl by Sarah Drasner"
 # Background shades
 bg_default = "#fbfbfb"
 bg_sidebar = "#f0f0f0"
-bg_inset = "#e8eaed"
-bg_highlight = "#f0f0f0"
-bg_selection = "#d3e8f8"
+border = "#d9d9d9"
+bg_selection = "#e0e0e0"
+bg_hover = "#d3e8f8"
 
 # Foreground
 fg_default = "#403f53"
 fg_dim = "#5f6b80"
 fg_muted = "#989fb1"
-fg_subtle = "#90a7b0"
+fg_subtle = "#90a7b2"
 
 # Syntax
 comment = "#989fb1"
@@ -35,7 +35,7 @@ constant = "#4876d6"
 tag = "#994cc3"
 
 # Status
-green = "#2aa298"
+green = "#08916a"
 red = "#e64d49"
 yellow = "#daaa01"
 cyan = "#0c969b"
@@ -50,11 +50,11 @@ blue = "#4876d6"
 "text.dim" = "fg_subtle"
 
 "bg.base" = "bg_default"
-"bg.panel" = "bg_default"
+"bg.panel" = "bg_sidebar"
 "bg.code" = "bg_sidebar"
-"bg.highlight" = "bg_highlight"
+"bg.highlight" = "bg_hover"
 "bg.elevated" = "bg_sidebar"
-"bg.active" = "bg_inset"
+"bg.active" = "bg_hover"
 "bg.selection" = "bg_selection"
 
 "accent.primary" = "keyword"
@@ -68,18 +68,18 @@ warning = "yellow"
 info = "blue"
 
 "border.focused" = "keyword"
-"border.unfocused" = "bg_inset"
+"border.unfocused" = "border"
 
 "code.keyword" = "keyword"
 "code.function" = "func"
 "code.string" = "string"
 "code.number" = "number"
 "code.comment" = "comment"
-"code.type" = "operator"
-"code.line_number" = "fg_muted"
+"code.type" = "type_"
+"code.line_number" = "fg_subtle"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

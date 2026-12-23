@@ -64,6 +64,7 @@ export default defineConfig({
             { text: 'Syntect Adapter', link: '/guide/syntect' },
             { text: 'egui Adapter', link: '/guide/egui' },
             { text: 'iced Adapter', link: '/guide/iced' },
+            { text: 'Terminal Colors', link: '/guide/terminal-colors' },
             { text: 'Color Manipulation', link: '/guide/color-manipulation' },
             { text: 'App-Level Derivation', link: '/guide/derivation' },
             { text: 'ThemeBuilder', link: '/guide/builder' },

@@ -209,3 +209,79 @@ fn gradient_with_unresolvable_stops_returns_error() {
     let err = opaline::resolver::resolve(&tf).expect_err("should fail");
     assert!(matches!(err, OpalineError::UnresolvedToken { .. }));
 }
+
+// ── terminal(...) ───────────────────────────────────────────────────────
+
+fn terminal_theme(token: &str) -> Result<opaline::Theme, OpalineError> {
+    let toml = format!(
+        r##"
+[meta]
+name = "Clear"
+
+[palette]
+night = "#121218"
+
+[tokens]
+"bg.base" = "{token}"
+"bg.panel" = "bg.base"
+
+[styles]
+panel = {{ fg = "terminal(#f8f8f2)", bg = "bg.panel" }}
+"##
+    );
+    opaline::load_from_str(&toml, None)
+}
+
+#[test]
+fn terminal_takes_a_hex_a_palette_name_or_a_token() {
+    let night = OpalineColor::terminal_default(OpalineColor::new(18, 18, 24));
+    for value in [
+        "terminal(#121218)",
+        "terminal(night)",
+        " terminal( night ) ",
+    ] {
+        let theme = terminal_theme(value).expect(value);
+        assert_eq!(theme.color("bg.base"), night, "{value}");
+        // A token that points at it is the terminal's too.
+        assert_eq!(theme.color("bg.panel"), night, "{value}");
+        assert_eq!(theme.style("panel").bg, Some(night), "{value}");
+        assert_eq!(
+            theme.style("panel").fg,
+            Some(OpalineColor::terminal_default(OpalineColor::new(
+                248, 248, 242
+            )))
+        );
+    }
+
+    let theme = opaline::load_from_str(
+        "[meta]\nname = \"T\"\n[tokens]\nsolid = \"#121218\"\nclear = \"terminal(solid)\"\n",
+        None,
+    )
+    .expect("token inside terminal()");
+    assert_eq!(theme.color("clear"), night);
+    assert_eq!(theme.color("solid"), night.to_rgb());
+}
+
+#[test]
+fn terminal_mistakes_are_errors() {
+    for value in ["terminal", "terminal()", "terminal(night"] {
+        let err = terminal_theme(value).expect_err(value);
+        assert_eq!(
+            err.to_string(),
+            "'bg.base' needs a fallback color: terminal(#rrggbb) or terminal(name)",
+            "{value}"
+        );
+    }
+    let err = terminal_theme("terminal(nope)").expect_err("unknown name");
+    assert!(
+        matches!(&err, OpalineError::UnresolvedToken { reference, .. } if reference == "nope"),
+        "{err}"
+    );
+    let err = terminal_theme("terminal(#12)").expect_err("short hex");
+    assert!(matches!(err, OpalineError::InvalidColor { .. }), "{err}");
+    let err = terminal_theme("terminal(bg.panel)").expect_err("cycle");
+    assert!(
+        matches!(err, OpalineError::CircularReference { .. }),
+        "{err}"
+    );
+}

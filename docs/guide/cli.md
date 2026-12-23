@@ -4,7 +4,7 @@ The `cli` feature enables integration with the [`colored`](https://crates.io/cra
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["cli"] }
+opaline = { version = "0.5", features = ["cli"] }
 ```
 
 ## ThemeCliExt
@@ -19,22 +19,23 @@ let rgb = theme.cli_rgb("accent.primary");
 println!("{rgb:?}");
 
 // Apply a token color to a string
-let colored_text = theme.cli_colored("important text", "accent.primary");
+let colored_text = theme.cli_colored("accent.primary", "important text");
 println!("{colored_text}");
 ```
 
 ## ColoredExt
 
-Apply Opaline colors directly to `colored` strings:
+Apply Opaline colors and styles to any string:
 
 ```rust
-use opaline::{OpalineColor, ColoredExt};
+use opaline::{ColoredExt, Theme};
 
-let color = OpalineColor::new(225, 53, 255);
-let fg_text = "electric purple".theme_fg(color);
-let bg_text = "electric purple".theme_bg(color);
-println!("{fg_text}");
-println!("{bg_text}");
+let theme = Theme::default();
+let accent = theme.color("accent.primary");
+
+println!("{}", "foreground".theme_fg(accent));
+println!("{}", "background".theme_bg(accent));
+println!("{}", "colors and modifiers".theme_style(&theme.style("keyword")));
 ```
 
 ## Gradient Strings
@@ -45,7 +46,7 @@ With `cli` + `gradients`:
 use opaline::{Theme, ThemeCliExt};
 
 let theme = Theme::default();
-let rainbow = theme.cli_gradient("Gradient text in the terminal!", "aurora");
+let rainbow = theme.cli_gradient("aurora", "Gradient text in the terminal!");
 println!("{rainbow}");
 ```
 

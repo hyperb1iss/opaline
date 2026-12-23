@@ -6,33 +6,34 @@
 - Dynamic themes (generate themes at runtime)
 - Embedded themes (themes defined in Rust code)
 
+The builder takes finished colors. It does no name resolution and no validation, so a token you leave out reads as neutral gray, the same as in a loaded theme.
+
 ## Basic Usage
 
 ```rust
-use opaline::{Theme, OpalineColor, OpalineStyle, ThemeVariant};
+use opaline::{OpalineColor, OpalineStyle, Theme, ThemeVariant};
+
+let purple = OpalineColor::new(225, 53, 255);
+let cyan = OpalineColor::new(128, 255, 234);
+let night = OpalineColor::new(18, 18, 24);
 
 let theme = Theme::builder("My Theme")
     .author("me")
     .variant(ThemeVariant::Dark)
     .version("1.0")
     .description("A custom dark theme")
-    // Palette colors
-    .palette("purple", OpalineColor::new(225, 53, 255))
-    .palette("cyan", OpalineColor::new(128, 255, 234))
-    .palette("dark_bg", OpalineColor::new(18, 18, 24))
     // Semantic tokens
-    .token("accent.primary", OpalineColor::new(225, 53, 255))
-    .token("accent.secondary", OpalineColor::new(128, 255, 234))
-    .token("bg.base", OpalineColor::new(18, 18, 24))
+    .token("accent.primary", purple)
+    .token("accent.secondary", cyan)
+    .token("bg.base", night)
     // Composed styles
-    .style("keyword", OpalineStyle::fg(OpalineColor::new(225, 53, 255)).bold())
-    .style("selected", OpalineStyle::new()
-        .with_fg(OpalineColor::new(128, 255, 234))
-        .with_bg(OpalineColor::new(30, 30, 40)))
+    .style("keyword", OpalineStyle::fg(purple).bold())
+    .style("selected", OpalineStyle::fg(cyan).with_bg(night.lighten(0.1)))
     .build();
 
 assert_eq!(theme.meta.name, "My Theme");
 assert!(theme.is_dark());
+assert_eq!(theme.color("accent.primary"), purple);
 ```
 
 ## With Gradients
@@ -70,7 +71,7 @@ All builder methods return `Self` for chaining:
 | `.variant(variant)`         | Set dark/light variant                        |
 | `.version(version)`         | Set theme version string                      |
 | `.description(desc)`        | Set theme description                         |
-| `.palette(name, color)`     | Add a palette color                           |
+| `.palette(name, color)`     | Add a named color, read back with `color()`   |
 | `.token(name, color)`       | Add a semantic token                          |
 | `.style(name, style)`       | Add a composed style                          |
 | `.gradient(name, gradient)` | Add a gradient (requires `gradients` feature) |
@@ -78,27 +79,20 @@ All builder methods return `Self` for chaining:
 
 ## Testing Pattern
 
-ThemeBuilder is particularly useful for creating minimal test themes:
+A tiny theme with colors you picked makes render tests exact, and it won't shift when a builtin is retuned:
 
 ```rust
-#[cfg(test)]
-mod tests {
-    use opaline::*;
+use opaline::{OpalineColor, OpalineStyle, Theme};
 
-    fn test_theme() -> Theme {
-        Theme::builder("Test")
-            .token("accent.primary", OpalineColor::new(255, 0, 0))
-            .token("bg.base", OpalineColor::new(0, 0, 0))
-            .style("keyword", OpalineStyle::fg(OpalineColor::new(255, 0, 0)).bold())
-            .build()
-    }
-
-    #[test]
-    fn keyword_is_bold_red() {
-        let theme = test_theme();
-        let kw = theme.style("keyword");
-        assert_eq!(kw.fg, Some(OpalineColor::new(255, 0, 0)));
-        assert!(kw.bold);
-    }
+fn test_theme() -> Theme {
+    let red = OpalineColor::new(255, 0, 0);
+    Theme::builder("Test")
+        .token("accent.primary", red)
+        .style("keyword", OpalineStyle::fg(red).bold())
+        .build()
 }
+
+let keyword = test_theme().style("keyword");
+assert_eq!(keyword.fg, Some(OpalineColor::new(255, 0, 0)));
+assert!(keyword.bold);
 ```

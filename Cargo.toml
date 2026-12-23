@@ -2,15 +2,16 @@
 name = "opaline"
 version = "0.4.2"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 authors = ["Stefanie Jane <stef@hyperbliss.tech>"]
 description = "A token-based theme engine for Rust applications"
 readme = "README.md"
-homepage = "https://github.com/hyperb1iss/opaline"
+homepage = "https://hyperb1iss.github.io/opaline/"
 repository = "https://github.com/hyperb1iss/opaline"
 license = "MIT"
 keywords = ["theme", "color", "tui", "terminal", "egui"]
 categories = ["command-line-interface", "config", "gui"]
+exclude = ["/.github", "/docs/images"]
 
 [lib]
 name = "opaline"
@@ -42,18 +43,18 @@ iced = ["dep:iced_core"]
 [dependencies]
 thiserror = "2.0"
 serde = { version = "1", features = ["derive"] }
-toml = "0.8"
+toml = "1"
 unicode-segmentation = { version = "1.12", optional = true }
 unicode-width = { version = "0.2.2", optional = true }
 ratatui-core = { version = "0.1", optional = true }
 ratatui = { version = "0.30", optional = true, default-features = false, features = ["crossterm"] }
 crossterm = { version = "0.29", optional = true }
 parking_lot = { version = "0.12", optional = true }
-dirs = { version = "6", optional = true }
-colored = { version = "3", optional = true }
+dirs = { version = "7", optional = true }
+colored = { version = "3.1", optional = true }
 owo-colors = { version = "4", optional = true }
 syntect = { version = "5", optional = true, default-features = false }
-egui = { version = "0.33", optional = true, default-features = false }
+egui = { version = "0.38", optional = true, default-features = false }
 iced_core = { version = "0.14", optional = true }
 
 [dev-dependencies]
@@ -135,7 +136,6 @@ redundant_else = { level = "warn", priority = 36 }
 semicolon_if_nothing_returned = { level = "warn", priority = 36 }
 cloned_instead_of_copied = { level = "warn", priority = 36 }
 flat_map_option = { level = "warn", priority = 36 }
-from_iter_instead_of_collect = { level = "warn", priority = 36 }
 needless_pass_by_value = { level = "warn", priority = 36 }
 trivially_copy_pass_by_ref = { level = "warn", priority = 36 }
 if_not_else = { level = "warn", priority = 36 }

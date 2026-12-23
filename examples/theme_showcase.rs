@@ -39,8 +39,11 @@ impl App {
     fn new() -> Self {
         let themes = list_available_themes();
         let theme = Theme::default();
+        let start = themes
+            .iter()
+            .position(|t| t.display_name == theme.meta.name);
         let mut list_state = ListState::default();
-        list_state.select(Some(0));
+        list_state.select(start.or(Some(0)));
         Self {
             themes,
             list_state,
@@ -71,10 +74,10 @@ impl App {
     }
 
     fn load_selected(&mut self) {
-        if let Some(info) = self.themes.get(self.selected_index()) {
-            if let Some(loaded) = load_by_name(&info.name) {
-                self.theme = loaded;
-            }
+        if let Some(info) = self.themes.get(self.selected_index())
+            && let Some(loaded) = load_by_name(&info.name)
+        {
+            self.theme = loaded;
         }
     }
 
@@ -90,6 +93,7 @@ impl App {
 // ── Entrypoint ───────────────────────────────────────────────────────────────
 
 fn main() -> io::Result<()> {
+    opaline::set_color_depth(opaline::ColorDepth::detect());
     let mut terminal = ratatui::init();
     let result = run(&mut terminal);
     ratatui::restore();
@@ -102,13 +106,13 @@ fn run(terminal: &mut ratatui::DefaultTerminal) -> io::Result<()> {
     loop {
         terminal.draw(|frame| ui(frame, &mut app))?;
 
-        if event::poll(Duration::from_millis(100))? {
-            if let Event::Key(key) = event::read()? {
-                if key.kind != KeyEventKind::Press {
-                    continue;
-                }
-                handle_key(&mut app, key.code);
+        if event::poll(Duration::from_millis(100))?
+            && let Event::Key(key) = event::read()?
+        {
+            if key.kind != KeyEventKind::Press {
+                continue;
             }
+            handle_key(&mut app, key.code);
         }
 
         if app.should_quit {
@@ -366,7 +370,7 @@ fn render_theme_meta(frame: &mut Frame, app: &App, area: Rect) {
         ]),
         Line::from(vec![
             Span::styled("  Author  ", label_style),
-            app.theme.span("file_path", author.to_string()),
+            app.theme.span("info_style", author.to_string()),
         ]),
         Line::from(vec![
             Span::styled("  Variant ", label_style),

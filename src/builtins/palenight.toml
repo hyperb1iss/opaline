@@ -12,7 +12,6 @@ description = "Purple-blue depths with pastel accents from Material Palenight"
 # Background shades
 bg_deep = "#1b1e2b"
 bg_default = "#292d3e"
-bg_panel = "#2f3344"
 bg_selection = "#444267"
 bg_highlight = "#414863"
 
@@ -21,6 +20,7 @@ fg_default = "#a6accd"
 fg_muted = "#717cb4"
 fg_subtle = "#676e95"
 fg_disabled = "#515772"
+line_number = "#3a3f58"
 
 # Border
 border = "#364367"
@@ -45,6 +45,7 @@ yellow = "#ffcb6b"
 cyan = "#89ddff"
 orange = "#f78c6c"
 purple = "#c792ea"
+accent = "#ab47bc"
 blue = "#82aaff"
 
 [tokens]
@@ -53,23 +54,23 @@ blue = "#82aaff"
 "text.muted" = "fg_subtle"
 "text.dim" = "fg_disabled"
 
-"bg.base" = "bg_deep"
-"bg.panel" = "bg_default"
+"bg.base" = "bg_default"
+"bg.panel" = "bg_deep"
 "bg.code" = "bg_deep"
 "bg.highlight" = "bg_highlight"
-"bg.elevated" = "bg_panel"
+"bg.elevated" = "border"
 "bg.active" = "bg_selection"
 "bg.selection" = "bg_selection"
 
 "accent.primary" = "keyword"
 "accent.secondary" = "func"
 "accent.tertiary" = "cyan"
-"accent.deep" = "purple"
+"accent.deep" = "accent"
 
 success = "green"
 error = "red"
 warning = "yellow"
-info = "cyan"
+info = "parameter"
 
 "border.focused" = "keyword"
 "border.unfocused" = "border"
@@ -80,10 +81,10 @@ info = "cyan"
 "code.number" = "number"
 "code.comment" = "comment"
 "code.type" = "yellow"
-"code.line_number" = "fg_subtle"
+"code.line_number" = "line_number"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

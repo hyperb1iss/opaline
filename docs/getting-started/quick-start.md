@@ -1,102 +1,148 @@
 # Quick Start
 
-This guide gets you from zero to themed Ratatui rendering in under 5 minutes.
+From an empty directory to a Ratatui app that switches themes on a keypress. The [complete program](#the-complete-app) is at the end if you would rather start there.
+
+```bash
+cargo new themed-app && cd themed-app
+cargo add opaline ratatui
+```
 
 ## Load a Theme
 
-Every Opaline journey starts with a `Theme`:
+Everything starts with a `Theme`:
 
 ```rust
-use opaline::Theme;
+use opaline::{Theme, load_by_name};
 
-// Default theme (SilkCircuit Neon)
+// The default theme, SilkCircuit Neon
 let theme = Theme::default();
 
-// Or pick a specific builtin
-let theme = opaline::load_by_name("catppuccin-mocha").unwrap();
-
-// Or load from a TOML file
-let theme = opaline::load_from_file("my-theme.toml").unwrap();
+// Any other builtin, by id
+let theme = load_by_name("catppuccin-mocha").expect("builtin theme");
 ```
+
+Your own TOML files load with `load_from_file()`. See [Custom Themes](../guide/custom-themes).
 
 ## Access Colors and Styles
 
-Themes provide **semantic access**: you ask for what something means, not what color it is.
-
-```rust
-// Get a resolved color by token name
-let accent = theme.color("accent.primary");
-let bg = theme.color("bg.base");
-
-// Get a composed style (fg + bg + modifiers)
-let keyword_style = theme.style("keyword");
-assert!(keyword_style.bold);
-
-// Check if tokens/styles exist
-assert!(theme.has_token("accent.primary"));
-assert!(theme.has_style("keyword"));
-```
-
-## Render with Ratatui
-
-The `ratatui` feature (enabled by default) gives you seamless integration:
+Ask for what a color means, not what it is:
 
 ```rust
 use opaline::Theme;
-use ratatui::text::{Span, Line};
 
 let theme = Theme::default();
 
-// Create styled ratatui types directly, no trait import needed
-let styled_span = theme.span("keyword", "fn");
-let styled_line = theme.line("keyword", "let x = 42;");
+// A single color, by token name
+let accent = theme.color("accent.primary");
+let bg = theme.color("bg.base");
 
-// theme.style() works directly with widget methods via Into<Style>
-let block = ratatui::widgets::Block::bordered()
-    .style(theme.style("keyword"));
+// A composed style: colors plus modifiers
+let keyword = theme.style("keyword");
+assert!(keyword.bold);
+```
 
-// For Style::fg()/bg(), convert colors explicitly
-let color: ratatui::style::Color = theme.color("accent.primary").into();
+A name the theme doesn't define gives you neutral gray from `color()` and an empty style from `style()`. The [token](../reference/tokens) and style names above exist in every builtin.
+
+## Render with Ratatui
+
+Styles go straight into widgets, and `Theme` builds spans and lines for you:
+
+```rust
+use opaline::Theme;
+use ratatui::style::{Color, Style};
+use ratatui::widgets::Block;
+
+let theme = Theme::default();
+
+// Widget methods take a theme style as it is
+let block = Block::bordered().border_style(theme.style("focused_border"));
+
+// Styled text without building a Style first
+let span = theme.span("keyword", "fn");
+let line = theme.line("muted", "src/main.rs");
+
+// Style::fg() and Style::bg() want a ratatui Color, so convert
+let canvas = Style::default().bg(theme.color("bg.base").into());
+let accent: Color = theme.color("accent.primary").into();
 ```
 
 ## Use Gradients
-
-Gradients produce smooth color transitions, great for progress bars and decorative elements:
 
 ```rust
 use opaline::{Theme, gradient_bar};
 
 let theme = Theme::default();
 
-// Sample a single color from a gradient
-let color = theme.gradient("primary", 0.5); // midpoint of primary gradient
+// Text colored along a gradient
+let title = theme.gradient_text("aurora", "Hello, Opaline!");
 
-// High-level: gradient-colored text as a Line
-let line = theme.gradient_text("aurora", "Hello, Opaline!");
-
-// Low-level: gradient progress bar from a &Gradient
-let grad = theme.get_gradient("primary").unwrap();
-let bar = gradient_bar(40, '█', grad); // 40 chars wide
+// A 40-column progress bar
+if let Some(gradient) = theme.get_gradient("primary") {
+    let bar = gradient_bar(40, '█', gradient);
+}
 ```
 
-## Build Themes Programmatically
+## The Complete App
 
-Skip TOML entirely with `ThemeBuilder`:
+Paste this into `src/main.rs` and `cargo run`. Press `t` for the next theme and `q` to quit.
 
-```rust
-use opaline::{Theme, OpalineColor, OpalineStyle};
+```rust no_run
+use opaline::{ColorDepth, Theme, list_available_themes};
+use ratatui::Frame;
+use ratatui::crossterm::event::{self, Event, KeyCode};
+use ratatui::style::Style;
+use ratatui::text::{Line, Text};
+use ratatui::widgets::{Block, Paragraph};
 
-let theme = Theme::builder("My Custom Theme")
-    .author("me")
-    .variant(opaline::ThemeVariant::Dark)
-    .token("accent.primary", OpalineColor::new(255, 100, 200))
-    .token("bg.base", OpalineColor::new(18, 18, 24))
-    .style("keyword", OpalineStyle::fg(OpalineColor::new(255, 100, 200)).bold())
-    .build();
+fn main() -> std::io::Result<()> {
+    // Fit terminals without 24-bit color
+    opaline::set_color_depth(ColorDepth::detect());
+
+    let themes = list_available_themes();
+    let mut index = 0;
+    let mut theme = themes[index].load().unwrap_or_default();
+
+    ratatui::run(|terminal| {
+        loop {
+            terminal.draw(|frame| render(frame, &theme))?;
+
+            if let Event::Key(key) = event::read()?
+                && key.is_press()
+            {
+                match key.code {
+                    KeyCode::Char('t') => {
+                        index = (index + 1) % themes.len();
+                        theme = themes[index].load().unwrap_or_default();
+                    }
+                    KeyCode::Char('q') => return Ok(()),
+                    _ => {}
+                }
+            }
+        }
+    })
+}
+
+fn render(frame: &mut Frame, theme: &Theme) {
+    let block = Block::bordered()
+        .title(theme.span("keyword", " themed-app "))
+        .border_style(theme.style("focused_border"))
+        .style(Style::default().bg(theme.color("bg.base").into()));
+
+    let body = Text::from(vec![
+        theme.gradient_text("primary", &theme.meta.name),
+        Line::default(),
+        theme.line("success_style", "Build finished"),
+        theme.line("error_style", "2 tests failed"),
+        theme.line("muted", "t: next theme   q: quit"),
+    ]);
+
+    frame.render_widget(Paragraph::new(body).block(block), frame.area());
+}
 ```
 
 ## Next Steps
 
+- [ThemeSelector Widget](../guide/theme-selector): Replace the `t` key with a searchable picker
 - [Theme System](../guide/themes): Understand the resolution pipeline
-- [Token Reference](../reference/tokens): All core semantic tokens
+- [ThemeBuilder](../guide/builder): Build a theme in Rust instead of TOML
 - [Theme Gallery](../themes/): Browse all 39 builtin themes

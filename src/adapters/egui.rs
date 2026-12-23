@@ -76,11 +76,12 @@ pub fn to_egui_visuals(theme: &Theme) -> Visuals {
 
     v.dark_mode = theme.is_dark();
     v.override_text_color = None;
+    v.weak_text_color = Some(text_muted);
     v.panel_fill = bg_base;
     v.window_fill = bg_panel;
     v.faint_bg_color = bg_highlight;
     v.extreme_bg_color = extreme_bg.into();
-    v.code_bg_color = bg_code;
+    v.code.bg_color = bg_code;
     v.hyperlink_color = accent;
     v.warn_fg_color = theme.color("warning").into();
     v.error_fg_color = theme.color("error").into();
@@ -100,7 +101,9 @@ pub fn to_egui_visuals(theme: &Theme) -> Visuals {
             bg_fill: bg_base,
             weak_bg_fill: bg_base,
             bg_stroke: Stroke::new(1.0_f32, border_unfocused),
-            fg_stroke: Stroke::new(1.0_f32, text_muted),
+            // `Visuals::text_color()` reads this stroke, so it colors every
+            // plain label, not just disabled chrome.
+            fg_stroke: Stroke::new(1.0_f32, text_primary),
             ..v.widgets.noninteractive
         },
         inactive: WidgetVisuals {

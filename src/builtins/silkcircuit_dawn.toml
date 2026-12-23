@@ -1,146 +1,107 @@
-# SilkCircuit Dawn — Light theme elegance
-# A light variant with purple accents on a soft lavender-white background
+# SilkCircuit Dawn: Light theme elegance
+# Deep accents on a lavender-white canvas
+#
+# Colors come from the SilkCircuit v2 palette and keep its names:
+# https://github.com/hyperb1iss/silkcircuit/blob/main/palette/silkcircuit-dawn.json
 
 [meta]
 name = "SilkCircuit Dawn"
 author = "hyperb1iss"
 variant = "light"
-version = "1.0"
-description = "Light theme with purple accents on lavender-white backgrounds"
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# Palette — Raw color primitives
-# ═══════════════════════════════════════════════════════════════════════════════
+version = "2.0"
+description = "Deep purple and teal on lavender white"
 
 [palette]
-# Core brand colors (darker for light theme)
-purple_500 = "#7e2bd5"
-cyan_400 = "#007f8e"
-coral_400 = "#b40077"
-yellow_400 = "#a88600"
-green_400 = "#1f8752"
-red_400 = "#c1272d"
+# Accents
+purple = "#7e2bd5"
+pink = "#b40077"
+pink_soft = "#9e4087"
+cyan = "#006e72"
+accent_warm = "#b40077"
+coral = "#b42a74"
+purple_dark = "#823ecf"
+accent_border = "#7e2bd5"
 
-# Extended palette
-purple_400 = "#9e4df3"
-purple_600 = "#5c1a9e"
-cyan_500 = "#00666e"
-magenta_400 = "#c04a8f"
-purple_300 = "#b87aee"
-pink_400 = "#d3549a"
-pink_300 = "#e07bb5"
+# Status
+green = "#1d6e46"
+red = "#c1272d"
+yellow = "#796100"
 
-# Backgrounds (light lavender)
-gray_950 = "#faf8ff"
-gray_900 = "#f1ecff"
-gray_850 = "#efeaff"
-gray_800 = "#e1daf7"
-gray_750 = "#d9d2f2"
-gray_700 = "#d0c8eb"
-gray_600 = "#c5bce0"
+# Surfaces
+bg = "#faf8ff"
+bg_dark = "#f4f0ff"
+bg_darker = "#ede9f7"
+bg_statusline = "#ded3f8"
+bg_float = "#e8dffd"
+divider = "#cfc2ee"
+selection = "#d4c8f0"
 
-# Text colors (darker for light backgrounds)
-gray_50 = "#2b2540"
-gray_200 = "#3d3558"
-gray_400 = "#5a4d78"
-gray_500 = "#8b6ab8"
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# Tokens — Semantic color assignments
-# ═══════════════════════════════════════════════════════════════════════════════
+# Text
+fg = "#2b2540"
+fg_dark = "#5a4d6e"
+comment = "#7353a9"
+gray = "#686177"
 
 [tokens]
-# Text hierarchy (darker text on light)
-"text.primary" = "gray_50"
-"text.secondary" = "gray_200"
-"text.muted" = "gray_400"
-"text.dim" = "gray_500"
+# Text hierarchy
+"text.primary" = "fg"
+"text.secondary" = "fg_dark"
+"text.muted" = "comment"
+"text.dim" = "gray"
 
-# Backgrounds (light)
-"bg.base" = "gray_950"
-"bg.panel" = "gray_900"
-"bg.code" = "gray_850"
-"bg.highlight" = "gray_800"
-"bg.elevated" = "gray_750"
-"bg.active" = "gray_700"
-"bg.selection" = "gray_600"
+# Backgrounds: panels and code recess below the canvas, popups rise above it
+"bg.base" = "bg"
+"bg.panel" = "bg_dark"
+"bg.code" = "bg_darker"
+"bg.highlight" = "bg_statusline"
+"bg.elevated" = "bg_float"
+"bg.active" = "divider"
+"bg.selection" = "selection"
 
 # Accent colors
-"accent.primary" = "purple_500"
-"accent.secondary" = "cyan_400"
-"accent.tertiary" = "coral_400"
-"accent.deep" = "purple_400"
+"accent.primary" = "purple"
+"accent.secondary" = "cyan"
+"accent.tertiary" = "accent_warm"
+"accent.deep" = "purple_dark"
 
 # Semantic colors
-success = "green_400"
-error = "red_400"
-warning = "yellow_400"
-info = "#2952cc"
+success = "green"
+error = "red"
+warning = "yellow"
+info = "cyan"
 
 # UI elements
-"border.focused" = "purple_500"
-"border.unfocused" = "gray_500"
+"border.focused" = "accent_border"
+"border.unfocused" = "divider"
 
 # Code elements
-"code.keyword" = "purple_500"
-"code.function" = "cyan_400"
-"code.string" = "pink_400"
-"code.number" = "coral_400"
-"code.comment" = "gray_500"
-"code.type" = "yellow_400"
-"code.line_number" = "gray_500"
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# Styles — Composed styles with modifiers
-# ═══════════════════════════════════════════════════════════════════════════════
+"code.keyword" = "purple"
+"code.function" = "cyan"
+"code.string" = "pink_soft"
+"code.number" = "coral"
+"code.comment" = "comment"
+"code.type" = "yellow"
+"code.line_number" = "gray"
 
 [styles]
-# Keywords and importance
-keyword = { fg = "accent.primary", bold = true }
-
-# Line numbers
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
-
-# Cursor line
 cursor_line = { bg = "bg.highlight" }
-
-# Selection states
 selected = { fg = "accent.secondary", bg = "bg.highlight" }
 active_selected = { fg = "accent.primary", bg = "bg.active", bold = true }
-
-# Borders
 focused_border = { fg = "border.focused" }
 unfocused_border = { fg = "border.unfocused" }
-
-# Status messages
 success_style = { fg = "success" }
 error_style = { fg = "error" }
 warning_style = { fg = "warning" }
 info_style = { fg = "info" }
-
-# Text styles
 dimmed = { fg = "text.dim" }
 muted = { fg = "text.muted" }
-
-# Inline code
-inline_code = { fg = "purple_500", bg = "bg.code" }
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# Gradients — Color transitions
-# ═══════════════════════════════════════════════════════════════════════════════
+inline_code = { fg = "accent.primary", bg = "bg.code" }
 
 [gradients]
-# Primary brand gradient: Deep Purple -> Teal
-primary = ["purple_500", "cyan_400"]
-
-# Warm accent gradient: Magenta -> Amber
-warm = ["coral_400", "yellow_400"]
-
-# Success gradient: Forest Green -> Teal
-success_gradient = ["green_400", "cyan_400"]
-
-# Error gradient: Dark Red -> Magenta
-error_gradient = ["red_400", "coral_400"]
-
-# Aurora gradient (5-stop): Dawn spectrum
-aurora = ["purple_500", "#9e4df3", "#c04a8f", "#007f8e", "cyan_400"]
+primary = ["purple", "cyan"]
+warm = ["accent_warm", "yellow"]
+success_gradient = ["green", "cyan"]
+error_gradient = ["red", "coral"]
+aurora = ["purple", "pink", "purple_dark", "cyan"]

@@ -1,5 +1,5 @@
 # One Light — Atom's iconic light theme
-# https://github.com/atom/atom/tree/master/packages/one-light-syntax
+# https://github.com/atom/one-light-syntax
 
 [meta]
 name = "One Light"
@@ -10,46 +10,48 @@ description = "Atom's iconic light syntax theme"
 
 [palette]
 # Backgrounds
-bg0 = "#fafafa"
-bg1 = "#f0f0f0"
-bg2 = "#e6e6e6"
-bg3 = "#dcdcdc"
-bg4 = "#c9c9c9"
+bg = "#fafafa"
+bg_panel = "#eaeaeb"
+cursor_line = "#f0f0f1"
+selection = "#e5e5e6"
+bg_active = "#dbdbdc"
 
 # Foregrounds
 fg = "#383a42"
-fg_dim = "#a0a1a7"
-fg_dark = "#818387"
+mono_2 = "#696c77"
+mono_3 = "#a0a1a7"
+subtle = "#8e8e90"
 
 # Colors
 red = "#e45649"
-red_dark = "#833b3b"
+red_dark = "#ca1243"
 green = "#50a14f"
-yellow = "#986801"
-yellow_dark = "#c18401"
+orange = "#986801"
+yellow = "#c18401"
 blue = "#4078f2"
+accent = "#526fff"
 magenta = "#a626a4"
 cyan = "#0184bc"
-gutter = "#a0a1a7"
+gutter = "#9d9d9f"
 
 [tokens]
 "text.primary" = "fg"
-"text.secondary" = "fg_dim"
-"text.muted" = "fg_dark"
-"text.dim" = "gutter"
+"text.secondary" = "mono_2"
+"text.muted" = "subtle"
+"text.dim" = "mono_3"
 
-"bg.base" = "bg0"
-"bg.panel" = "bg1"
-"bg.code" = "bg1"
-"bg.highlight" = "bg2"
-"bg.elevated" = "bg3"
-"bg.active" = "bg4"
-"bg.selection" = "bg3"
+"bg.base" = "bg"
+"bg.panel" = "bg_panel"
+"bg.code" = "selection"
+"bg.highlight" = "cursor_line"
+"bg.elevated" = "bg_panel"
+"bg.active" = "bg_active"
+"bg.selection" = "selection"
 
 "accent.primary" = "blue"
 "accent.secondary" = "cyan"
 "accent.tertiary" = "magenta"
-"accent.deep" = "blue"
+"accent.deep" = "accent"
 
 success = "green"
 error = "red"
@@ -57,18 +59,18 @@ warning = "yellow"
 info = "cyan"
 
 "border.focused" = "blue"
-"border.unfocused" = "bg4"
+"border.unfocused" = "bg_active"
 
 "code.keyword" = "magenta"
 "code.function" = "blue"
 "code.string" = "green"
-"code.number" = "yellow_dark"
-"code.comment" = "fg_dark"
+"code.number" = "orange"
+"code.comment" = "mono_3"
 "code.type" = "yellow"
 "code.line_number" = "gutter"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }
@@ -85,7 +87,7 @@ inline_code = { fg = "success", bg = "bg.code" }
 
 [gradients]
 primary = ["blue", "cyan"]
-warm = ["yellow_dark", "yellow"]
+warm = ["orange", "yellow"]
 success_gradient = ["green", "cyan"]
 error_gradient = ["red", "red_dark"]
-aurora = ["magenta", "blue", "cyan", "green", "yellow"]
+aurora = ["magenta", "blue", "cyan", "green", "orange"]

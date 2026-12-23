@@ -1,6 +1,6 @@
 # Ratatui Adapter
 
-The `ratatui` feature (enabled by default) provides seamless integration between Opaline themes and Ratatui's rendering types.
+The `ratatui` feature (enabled by default) converts Opaline colors and styles into Ratatui's own types, and gives `Theme` methods that build spans and lines. It needs Ratatui 0.30.
 
 ## From Impls
 
@@ -18,9 +18,12 @@ let ratatui_color: Color = opaline_color.into();
 Works by value and by reference:
 
 ```rust
+use opaline::OpalineColor;
+use ratatui::style::Color;
+
 let color = OpalineColor::new(128, 255, 234);
-let rat: Color = Color::from(&color); // from reference
-let rat: Color = color.into();        // from value
+let from_reference = Color::from(&color);
+let from_value: Color = color.into();
 ```
 
 ## Theme Methods
@@ -46,90 +49,81 @@ let grad: ratatui::text::Line = theme.gradient_text("aurora", "✦ Opaline");
 `OpalineStyle` implements `Into<Style>`, so `theme.style()` works directly with any Ratatui widget method that accepts `impl Into<Style>`:
 
 ```rust
+use opaline::Theme;
+use ratatui::style::Style;
 use ratatui::widgets::Block;
 
+let theme = Theme::default();
+
 // Works directly, no conversion needed
-Block::bordered()
-    .style(theme.style("keyword"))
+let block = Block::bordered()
+    .style(theme.style("inline_code"))
     .border_style(theme.style("focused_border"));
 
-// For Style::fg() / Style::bg(), use .into() on colors
-use ratatui::style::Style;
-let bg = Style::default().bg(theme.color("bg.base").into());
+// Style::fg() and Style::bg() take a ratatui Color, so convert with .into()
+let canvas = Style::default().bg(theme.color("bg.base").into());
 ```
 
 ## Styled Trait
 
-`OpalineStyle` implements Ratatui's `Styled` trait:
+`OpalineStyle` implements Ratatui's `Styled` trait, so the `Stylize` shorthands work on a theme style and give you a Ratatui `Style`:
 
 ```rust
-use opaline::{OpalineColor, OpalineStyle};
-use ratatui::style::Styled;
+use opaline::Theme;
+use ratatui::style::{Style, Stylize};
 
-let style = OpalineStyle::fg(OpalineColor::new(225, 53, 255)).bold();
-let rat_style: ratatui::style::Style = style.style();
+let theme = Theme::default();
+let style: Style = theme.style("keyword").on_black();
 ```
 
 ## Modifier Mapping
 
 All 9 Opaline modifiers map to their Ratatui equivalents:
 
-| Opaline         | Ratatui                 |
-| --------------- | ----------------------- |
-| `bold`          | `Modifier::BOLD`        |
-| `italic`        | `Modifier::ITALIC`      |
-| `underline`     | `Modifier::UNDERLINED`  |
-| `dim`           | `Modifier::DIM`         |
-| `crossed_out`   | `Modifier::CROSSED_OUT` |
-| `reversed`      | `Modifier::REVERSED`    |
-| `hidden`        | `Modifier::HIDDEN`      |
-| `rapid_blink`   | `Modifier::RAPID_BLINK` |
-| `slow_blink`    | `Modifier::SLOW_BLINK`  |
+| Opaline       | Ratatui                 |
+| ------------- | ----------------------- |
+| `bold`        | `Modifier::BOLD`        |
+| `italic`      | `Modifier::ITALIC`      |
+| `underline`   | `Modifier::UNDERLINED`  |
+| `dim`         | `Modifier::DIM`         |
+| `crossed_out` | `Modifier::CROSSED_OUT` |
+| `reversed`    | `Modifier::REVERSED`    |
+| `hidden`      | `Modifier::HIDDEN`      |
+| `rapid_blink` | `Modifier::RAPID_BLINK` |
+| `slow_blink`  | `Modifier::SLOW_BLINK`  |
 
 ## Gradient Helpers
 
-With both `ratatui` and `gradients` features enabled, you get gradient rendering helpers.
-
-### High-Level (Theme Methods)
+With the `gradients` feature on as well (it is by default), these free functions take any `&Gradient`:
 
 ```rust
-// Per-character gradient coloring → Line
-let line = theme.gradient_text("aurora", "Rainbow text!");
-```
+use opaline::{Theme, gradient_bar, gradient_line, gradient_spans, gradient_text_line};
 
-### Low-Level (Free Functions)
+let theme = Theme::default();
+let gradient = theme.get_gradient("primary").expect("in every builtin");
 
-These take a `&Gradient` directly for maximum control:
+// Text, one color per character
+let spans = gradient_spans("Hello!", gradient);            // Vec<Span>
+let line = gradient_text_line("Status: Online", gradient); // Line
 
-```rust
-use opaline::{gradient_spans, gradient_text_line, gradient_bar};
-
-let gradient = theme.get_gradient("primary").unwrap();
-
-// Vec<Span>: each character colored along the gradient
-let spans = gradient_spans("Hello!", gradient);
-
-// Line: gradient-colored text
-let line = gradient_text_line("Status: Online", gradient);
-
-// Line: repeated block characters for progress bars
-let bar = gradient_bar(40, '█', gradient);
+// One character repeated across a width
+let bar = gradient_bar(40, '█', gradient);   // Line
+let rule = gradient_line(40, '─', gradient); // Vec<Span>
 ```
 
 ## In Your Render Function
 
-Typical usage inside a Ratatui `render` callback:
+Pass the theme in and style from it. [Quick Start](../getting-started/quick-start#the-complete-app) has the event loop that goes around this:
 
 ```rust
-use opaline::{Theme, gradient_bar};
-use ratatui::widgets::{Block, Borders, Paragraph};
+use opaline::Theme;
+use ratatui::widgets::{Block, Paragraph};
 
 fn render(frame: &mut ratatui::Frame, theme: &Theme) {
     let area = frame.area();
 
     // Themed block: OpalineStyle works via Into<Style>
-    let block = Block::default()
-        .borders(Borders::ALL)
+    let block = Block::bordered()
         .border_style(theme.style("focused_border"))
         .title_style(theme.style("keyword"));
 

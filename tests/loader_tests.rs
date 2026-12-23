@@ -109,6 +109,8 @@ fn has_gradient_checks() {
 fn invalid_toml_returns_parse_error() {
     let err = loader::load_from_str("this is not toml {{{", None).expect_err("should fail");
     assert!(matches!(err, OpalineError::Parse { .. }));
+    // toml writes this prefix itself.
+    assert_eq!(err.to_string().matches("TOML parse error").count(), 1);
 }
 
 #[test]

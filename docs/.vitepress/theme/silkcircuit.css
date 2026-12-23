@@ -798,3 +798,24 @@
 :root:not(.dark) .VPFooter {
   border-image: linear-gradient(90deg, transparent, #7e2bd5 30%, #007f8e 70%, transparent) 1 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   LIVE THEME PREVIEWS
+   ═══════════════════════════════════════════════════════════════ */
+
+/* The hero slot ships as a small circle; the preview wants the full column. */
+.VPHero .image-container {
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+
+.VPHero .image-bg {
+  display: none;
+}
+
+.theme-gallery-page .VPDoc .container,
+.theme-gallery-page .VPDoc .content,
+.theme-gallery-page .VPDoc .content-container {
+  max-width: none !important;
+}

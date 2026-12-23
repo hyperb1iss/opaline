@@ -139,7 +139,7 @@ fn to_syntect_theme_scopes() {
         .build();
 
     let st = opaline::adapters::syntect::to_syntect_theme(&theme);
-    assert!(!st.scopes.is_empty());
+    assert_ne!(st.scopes.len(), 0);
     // Should have scopes for keyword, string, comment
     assert!(st.scopes.len() >= 3);
 }
@@ -193,7 +193,7 @@ fn to_syntect_theme_scope_with_style_modifiers() {
 fn to_syntect_theme_missing_tokens_skipped() {
     let theme = Theme::builder("Minimal").build();
     let st = opaline::adapters::syntect::to_syntect_theme(&theme);
-    assert!(st.scopes.is_empty());
+    assert_eq!(st.scopes.len(), 0);
     assert!(st.settings.foreground.is_none());
 }
 
@@ -205,5 +205,5 @@ fn builtin_theme_converts_to_syntect() {
     assert!(st.name.is_some());
     assert!(st.settings.foreground.is_some());
     assert!(st.settings.background.is_some());
-    assert!(!st.scopes.is_empty());
+    assert_ne!(st.scopes.len(), 0);
 }

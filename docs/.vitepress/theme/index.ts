@@ -1,5 +1,9 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
+import HeroPreview from './components/HeroPreview.vue'
+import ThemeGallery from './components/ThemeGallery.vue'
+import ThemeSample from './components/ThemeSample.vue'
 import './silkcircuit.css'
 
 declare global {
@@ -10,6 +14,11 @@ declare global {
 
 export default {
   extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, { 'home-hero-image': () => h(HeroPreview) }),
+  enhanceApp({ app }) {
+    app.component('ThemeGallery', ThemeGallery)
+    app.component('ThemeSample', ThemeSample)
+  },
   setup() {
     if (typeof window !== 'undefined') {
       const isDarkMode = () =>

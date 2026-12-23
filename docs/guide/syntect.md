@@ -4,8 +4,11 @@ The `syntect` feature bridges Opaline themes into the [syntect](https://crates.i
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["syntect"] }
+opaline = { version = "0.5", features = ["syntect"] }
+syntect = "5"
 ```
+
+Opaline only needs syntect's highlighting types. Depend on `syntect` yourself, as above, to get the parser and its default syntaxes.
 
 ## Color Conversion
 
@@ -25,7 +28,7 @@ let st_color: Color = color.into();
 `OpalineStyle` converts to `syntect::highlighting::StyleModifier`:
 
 ```rust
-use opaline::OpalineStyle;
+use opaline::{OpalineColor, OpalineStyle};
 use syntect::highlighting::StyleModifier;
 
 let style = OpalineStyle::fg(OpalineColor::new(203, 166, 247)).bold().italic();
@@ -41,6 +44,8 @@ Modifier mapping:
 | `italic`     | `ITALIC`    |
 | `underline`  | `UNDERLINE` |
 
+syntect has no equivalent for the other six modifiers, so they are dropped.
+
 ## Theme Generation
 
 Convert a full Opaline theme to a syntect `Theme`:
@@ -50,15 +55,27 @@ use opaline::adapters::syntect::to_syntect_theme;
 
 let theme = opaline::Theme::default();
 let syntect_theme = to_syntect_theme(&theme);
+assert_eq!(syntect_theme.name.as_deref(), Some("SilkCircuit Neon"));
+```
 
-// Use with syntect's highlighter
-use syntect::highlighting::ThemeSet;
-use syntect::parsing::SyntaxSet;
+Then highlight with it as you would with any syntect theme:
+
+```rust ignore
+use opaline::adapters::syntect::to_syntect_theme;
 use syntect::easy::HighlightLines;
+use syntect::parsing::SyntaxSet;
+use syntect::util::as_24_bit_terminal_escaped;
 
-let ps = SyntaxSet::load_defaults_newlines();
-let syntax = ps.find_syntax_by_extension("rs").unwrap();
-let mut h = HighlightLines::new(syntax, &syntect_theme);
+fn main() -> Result<(), syntect::Error> {
+    let theme = to_syntect_theme(&opaline::Theme::default());
+    let syntaxes = SyntaxSet::load_defaults_newlines();
+    let rust = syntaxes.find_syntax_by_extension("rs").expect("bundled syntax");
+
+    let mut highlighter = HighlightLines::new(rust, &theme);
+    let ranges = highlighter.highlight_line("fn main() {}\n", &syntaxes)?;
+    print!("{}\x1b[0m", as_24_bit_terminal_escaped(&ranges, false));
+    Ok(())
+}
 ```
 
 ### Token → Scope Mapping
@@ -86,8 +103,8 @@ The adapter maps Opaline's generic core tokens to standard TextMate scopes:
 
 Editor-level settings are derived from semantic tokens:
 
-| Opaline Token      | ThemeSettings Field |
-| ------------------ | ------------------- |
+| Opaline Token      | ThemeSettings Field                  |
+| ------------------ | ------------------------------------ |
 | `text.primary`     | `foreground`, `selection_foreground` |
 | `bg.base`          | `background`                         |
 | `accent.primary`   | `caret`, `accent`                    |
@@ -102,4 +119,4 @@ Editor-level settings are derived from semantic tokens:
 
 ### Style Modifiers
 
-If a named style exists that matches a `code.*` token (for example, `keyword` for `code.keyword`), its modifiers are included in the generated scope.
+If a named style exists that matches a `code.*` token (for example, `keyword` for `code.keyword`), its background and modifiers are included in the generated scope.

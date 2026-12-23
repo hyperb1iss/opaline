@@ -30,8 +30,8 @@ cyan = "#2aa198"
 green = "#859900"
 
 [tokens]
-"text.primary" = "base00"
-"text.secondary" = "base01"
+"text.primary" = "base01"
+"text.secondary" = "base00"
 "text.muted" = "base0"
 "text.dim" = "base1"
 
@@ -54,7 +54,7 @@ warning = "yellow"
 info = "cyan"
 
 "border.focused" = "blue"
-"border.unfocused" = "base1"
+"border.unfocused" = "base0"
 
 "code.keyword" = "green"
 "code.function" = "blue"
@@ -65,7 +65,7 @@ info = "cyan"
 "code.line_number" = "base1"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

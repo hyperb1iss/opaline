@@ -17,7 +17,7 @@ Use underscores in filenames (e.g., `my_theme.toml` becomes id `my-theme`). Them
 
 ### Prerequisites
 
-- **Rust 1.85+** (edition 2024) — install via [rustup](https://rustup.rs/)
+- **Rust 1.88+** (edition 2024; the `egui` feature needs 1.95+) — install via [rustup](https://rustup.rs/)
 - **just** (optional) — `cargo install just` for the task runner
 
 ### Build & Test

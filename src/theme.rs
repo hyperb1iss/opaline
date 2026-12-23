@@ -16,6 +16,7 @@ use crate::style::OpalineStyle;
 #[derive(Debug, Clone)]
 pub struct Theme {
     pub meta: ThemeMeta,
+    id: Option<String>,
     palette: HashMap<String, OpalineColor>,
     tokens: HashMap<String, OpalineColor>,
     styles: HashMap<String, OpalineStyle>,
@@ -32,6 +33,7 @@ impl Theme {
     pub fn from_resolved(meta: ThemeMeta, resolved: ResolvedTheme) -> Self {
         Self {
             meta,
+            id: None,
             palette: resolved.palette,
             tokens: resolved.tokens,
             styles: resolved.styles,
@@ -45,6 +47,32 @@ impl Theme {
     /// See [`ThemeBuilder`] for the full builder API.
     pub fn builder(name: impl Into<String>) -> ThemeBuilder {
         ThemeBuilder::new(name)
+    }
+
+    // ── Identity ─────────────────────────────────────────────────────────
+
+    /// The id this theme loads under, such as `rose-pine`. Save this, not
+    /// `meta.name`, to restore the user's choice with
+    /// `load_theme_by_name()`.
+    ///
+    /// Builtins and theme files have one. A theme from the builder or a TOML
+    /// string has none until you call [`with_id()`](Self::with_id).
+    ///
+    /// ```rust
+    /// # #[cfg(feature = "builtin-themes")] {
+    /// let theme = opaline::load_by_name("rose_pine").expect("builtin");
+    /// assert_eq!(theme.id(), Some("rose-pine"));
+    /// # }
+    /// ```
+    pub fn id(&self) -> Option<&str> {
+        self.id.as_deref()
+    }
+
+    /// Give the theme an id, for one your app bundles itself.
+    #[must_use]
+    pub fn with_id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
     }
 
     // ── Color access ─────────────────────────────────────────────────────
@@ -69,6 +97,29 @@ impl Theme {
     /// Check whether a token or palette name exists.
     pub fn has_token(&self, name: &str) -> bool {
         self.tokens.contains_key(name) || self.palette.contains_key(name)
+    }
+
+    /// Which of `names` this theme can't resolve.
+    ///
+    /// [`color()`](Self::color) paints an unknown name gray instead of
+    /// failing, so a typo or a renamed token is easy to miss. Check the names
+    /// your app uses in a test, or pass
+    /// [`tokens::ALL`](crate::names::tokens::ALL) to check a hand-written
+    /// theme against the contract.
+    ///
+    /// ```rust
+    /// # #[cfg(feature = "builtin-themes")] {
+    /// let theme = opaline::Theme::default();
+    /// let missing = theme.missing_tokens(&["accent.primary", "status.error"]);
+    /// assert_eq!(missing, ["status.error"]);
+    /// # }
+    /// ```
+    pub fn missing_tokens<'n>(&self, names: &[&'n str]) -> Vec<&'n str> {
+        names
+            .iter()
+            .copied()
+            .filter(|name| !self.has_token(name))
+            .collect()
     }
 
     /// All token names defined in this theme.
@@ -96,6 +147,17 @@ impl Theme {
     /// Check whether a named style exists.
     pub fn has_style(&self, name: &str) -> bool {
         self.styles.contains_key(name)
+    }
+
+    /// Which of `names` this theme has no style for. The style counterpart of
+    /// [`missing_tokens()`](Self::missing_tokens): [`style()`](Self::style)
+    /// returns an empty style for an unknown name.
+    pub fn missing_styles<'n>(&self, names: &[&'n str]) -> Vec<&'n str> {
+        names
+            .iter()
+            .copied()
+            .filter(|name| !self.has_style(name))
+            .collect()
     }
 
     /// All style names defined in this theme.
@@ -178,6 +240,12 @@ impl Theme {
     pub fn register_style(&mut self, name: impl Into<String>, style: OpalineStyle) {
         self.styles.insert(name.into(), style);
     }
+}
+
+/// Theme id for a filename or a saved id: `rose_pine` and `rose-pine` name the
+/// same theme.
+pub(crate) fn theme_id(name: &str) -> String {
+    name.replace('_', "-")
 }
 
 // ── Builder ─────────────────────────────────────────────────────────
@@ -278,6 +346,7 @@ impl ThemeBuilder {
     pub fn build(self) -> Theme {
         Theme {
             meta: self.meta,
+            id: None,
             palette: self.palette,
             tokens: self.tokens,
             styles: self.styles,
@@ -305,6 +374,7 @@ impl Default for Theme {
                     version: None,
                     description: None,
                 },
+                id: None,
                 palette: HashMap::new(),
                 tokens: HashMap::new(),
                 styles: HashMap::new(),
@@ -326,20 +396,19 @@ mod global {
     use super::Theme;
     use crate::error::OpalineError;
 
-    #[cfg(feature = "discovery")]
+    #[cfg(all(feature = "builtin-themes", feature = "discovery"))]
     fn load_from_dirs<I, P>(name: &str, dirs: I) -> Result<Option<Theme>, OpalineError>
     where
         I: IntoIterator<Item = P>,
         P: Into<std::path::PathBuf>,
     {
-        let mut matched_path = None;
-
-        for dir in dirs.into_iter().map(Into::into) {
-            let path = dir.join(format!("{name}.toml"));
-            if path.exists() {
-                matched_path = Some(path);
-            }
-        }
+        let id = super::theme_id(name);
+        let matched_path = dirs
+            .into_iter()
+            .flat_map(|dir| crate::discovery::theme_files(&dir.into()))
+            .filter(|(file_id, _)| *file_id == id)
+            .map(|(_, path)| path)
+            .last();
 
         matched_path.map_or(Ok(None), |path| {
             crate::loader::load_from_file(&path).map(Some)
@@ -411,8 +480,8 @@ mod global {
 
     /// Load a theme by name, searching app-specific discovery paths too.
     ///
-    /// Like [`load_theme_by_name`] but also searches
-    /// `~/.config/<app_name>/themes/`.
+    /// Like [`load_theme_by_name`] but also searches the app's own directory
+    /// (see [`app_theme_dirs`](crate::discovery::app_theme_dirs)).
     #[cfg(all(feature = "builtin-themes", feature = "discovery"))]
     pub fn load_theme_by_name_for_app(name: &str, app_name: &str) -> Result<(), OpalineError> {
         load_theme_by_name_in_dirs(name, crate::discovery::app_theme_dirs(app_name))

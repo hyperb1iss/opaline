@@ -30,10 +30,10 @@ cyan = "#2aa198"
 green = "#859900"
 
 [tokens]
-"text.primary" = "base0"
-"text.secondary" = "base1"
-"text.muted" = "base01"
-"text.dim" = "base00"
+"text.primary" = "base1"
+"text.secondary" = "base0"
+"text.muted" = "base00"
+"text.dim" = "base01"
 
 "bg.base" = "base03"
 "bg.panel" = "base02"
@@ -65,7 +65,7 @@ info = "cyan"
 "code.line_number" = "base01"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

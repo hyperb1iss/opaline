@@ -21,6 +21,7 @@ use crate::color::OpalineColor;
 #[cfg(feature = "gradients")]
 use crate::gradient::Gradient;
 use crate::style::OpalineStyle;
+use crate::terminal::{TerminalColor, color_depth};
 use crate::theme::Theme;
 #[cfg(feature = "gradients")]
 use unicode_segmentation::UnicodeSegmentation;
@@ -29,23 +30,40 @@ use unicode_segmentation::UnicodeSegmentation;
 // Color conversion
 // ═══════════════════════════════════════════════════════════════════════════════
 
+const ANSI: [Color; 16] = [
+    Color::Black,
+    Color::DarkRed,
+    Color::DarkGreen,
+    Color::DarkYellow,
+    Color::DarkBlue,
+    Color::DarkMagenta,
+    Color::DarkCyan,
+    Color::Grey,
+    Color::DarkGrey,
+    Color::Red,
+    Color::Green,
+    Color::Yellow,
+    Color::Blue,
+    Color::Magenta,
+    Color::Cyan,
+    Color::White,
+];
+
+/// Follows [`set_color_depth()`](crate::set_color_depth).
 impl From<OpalineColor> for Color {
     fn from(c: OpalineColor) -> Self {
-        Color::Rgb {
-            r: c.r,
-            g: c.g,
-            b: c.b,
+        match c.at_depth(color_depth()) {
+            TerminalColor::Default => Color::Reset,
+            TerminalColor::Ansi(n) => ANSI[usize::from(n % 16)],
+            TerminalColor::Indexed(n) => Color::AnsiValue(n),
+            TerminalColor::Rgb(r, g, b) => Color::Rgb { r, g, b },
         }
     }
 }
 
 impl From<&OpalineColor> for Color {
     fn from(c: &OpalineColor) -> Self {
-        Color::Rgb {
-            r: c.r,
-            g: c.g,
-            b: c.b,
-        }
+        (*c).into()
     }
 }
 

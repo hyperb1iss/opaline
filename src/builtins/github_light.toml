@@ -13,17 +13,18 @@ description = "GitHub's clean light default theme"
 canvas_default = "#ffffff"
 canvas_overlay = "#ffffff"
 canvas_inset = "#f6f8fa"
-canvas_subtle = "#f6f8fa"
+canvas_subtle = "#eff2f5"
 
 # Foreground
 fg_default = "#1f2328"
-fg_muted = "#656d76"
-fg_subtle = "#6e7781"
+fg_muted = "#454c54"
+fg_subtle = "#59636e"
 fg_on_emphasis = "#ffffff"
 
 # Border
-border_default = "#d0d7de"
-border_muted = "#d0d7de"
+border_default = "#d1d9e0"
+control_active = "#eceef0"
+selection = "#bbdfff"
 
 # Scale colors
 blue4 = "#218bff"
@@ -34,7 +35,7 @@ green4 = "#2da44e"
 green5 = "#1a7f37"
 green6 = "#116329"
 red4 = "#fa4549"
-red5 = "#cf222e"
+red5 = "#d1242f"
 red6 = "#a40e26"
 yellow4 = "#bf8700"
 yellow5 = "#9a6700"
@@ -43,12 +44,10 @@ orange5 = "#bc4c00"
 purple5 = "#8250df"
 purple6 = "#6639ba"
 pink5 = "#bf3989"
-gray4 = "#8c959f"
-gray5 = "#6e7781"
-gray6 = "#57606a"
+fg_disabled = "#818b98"
 
 # Syntax (prettylights)
-syn_comment = "#57606a"
+syn_comment = "#59636e"
 syn_constant = "#0550ae"
 syn_entity = "#6639ba"
 syn_entity_tag = "#116329"
@@ -60,15 +59,15 @@ syn_variable = "#953800"
 "text.primary" = "fg_default"
 "text.secondary" = "fg_muted"
 "text.muted" = "fg_subtle"
-"text.dim" = "gray4"
+"text.dim" = "fg_disabled"
 
 "bg.base" = "canvas_default"
-"bg.panel" = "canvas_default"
+"bg.panel" = "canvas_inset"
 "bg.code" = "canvas_inset"
 "bg.highlight" = "canvas_subtle"
-"bg.elevated" = "canvas_subtle"
-"bg.active" = "border_default"
-"bg.selection" = "canvas_subtle"
+"bg.elevated" = "canvas_overlay"
+"bg.active" = "control_active"
+"bg.selection" = "selection"
 
 "accent.primary" = "blue5"
 "accent.secondary" = "purple5"
@@ -88,11 +87,11 @@ info = "blue5"
 "code.string" = "syn_string"
 "code.number" = "syn_constant"
 "code.comment" = "syn_comment"
-"code.type" = "yellow5"
-"code.line_number" = "gray4"
+"code.type" = "syn_variable"
+"code.line_number" = "fg_subtle"
 
 [styles]
-keyword = { fg = "accent.primary", bold = true }
+keyword = { fg = "code.keyword", bold = true }
 line_number = { fg = "code.line_number" }
 cursor_line = { bg = "bg.highlight" }
 selected = { fg = "accent.secondary", bg = "bg.highlight" }

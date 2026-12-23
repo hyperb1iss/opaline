@@ -37,7 +37,7 @@
 //! | `egui` | no | egui `Visuals`/`Color32` adapter |
 //! | `iced` | no | iced `Custom`/`Palette`/`Color` adapter |
 //! | `global-state` | no | Process-wide `current()`/`set_theme()` singleton |
-//! | `discovery` | no | Load user themes from `~/.config/<app>/themes/` |
+//! | `discovery` | no | Load user themes from the platform config directory |
 //! | `widgets` | no | Theme selector widget with live preview |
 
 pub mod color;
@@ -50,6 +50,7 @@ pub mod gradient;
 pub mod loader;
 pub mod resolver;
 pub mod schema;
+pub mod terminal;
 pub mod theme;
 
 pub mod adapters;
@@ -64,6 +65,9 @@ pub mod discovery;
 #[cfg(feature = "widgets")]
 pub mod widgets;
 
+#[cfg(doctest)]
+mod doc_pages;
+
 // ── Re-exports ───────────────────────────────────────────────────────────
 
 // Core types — always available
@@ -72,6 +76,7 @@ pub use error::OpalineError;
 pub use loader::{load_from_file, load_from_str};
 pub use schema::{StyleDef, ThemeFile, ThemeMeta, ThemeVariant};
 pub use style::OpalineStyle;
+pub use terminal::{ColorDepth, TerminalColor, color_depth, set_color_depth};
 pub use theme::{Theme, ThemeBuilder};
 
 // Gradients

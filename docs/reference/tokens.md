@@ -8,7 +8,7 @@ These tokens must be present in every builtin theme:
 
 ### Text (4)
 
-```
+```text
 text.primary
 text.secondary
 text.muted
@@ -17,7 +17,7 @@ text.dim
 
 ### Background (7)
 
-```
+```text
 bg.base
 bg.panel
 bg.code
@@ -29,7 +29,7 @@ bg.selection
 
 ### Accent (4)
 
-```
+```text
 accent.primary
 accent.secondary
 accent.tertiary
@@ -38,7 +38,7 @@ accent.deep
 
 ### Status (4)
 
-```
+```text
 success
 error
 warning
@@ -47,14 +47,14 @@ info
 
 ### Border (2)
 
-```
+```text
 border.focused
 border.unfocused
 ```
 
 ### Code (7)
 
-```
+```text
 code.keyword
 code.function
 code.string
@@ -66,7 +66,7 @@ code.line_number
 
 ## Required Styles (14)
 
-```
+```text
 keyword
 line_number
 cursor_line
@@ -85,7 +85,7 @@ inline_code
 
 ## Required Gradients (5)
 
-```
+```text
 primary
 warm
 success_gradient
@@ -98,37 +98,21 @@ aurora
 The `opaline::names` module provides compile-time constants for every required token, style, and gradient:
 
 ```rust
-use opaline::names::{tokens, styles, gradients};
+use opaline::names::{gradients, styles, tokens};
 
-// tokens::TEXT_PRIMARY      → "text.primary"
-// styles::KEYWORD           → "keyword"
-// gradients::AURORA          → "aurora"
+assert_eq!(tokens::TEXT_PRIMARY, "text.primary");
+assert_eq!(styles::KEYWORD, "keyword");
+assert_eq!(gradients::AURORA, "aurora");
 ```
 
 Use these instead of raw strings for autocomplete support and typo prevention.
 
 ## Enforcement
 
-The contract is enforced by integration tests in `tests/builtins_tests.rs`. Every builtin theme is loaded and checked for all required tokens, styles, and gradients.
-
-```rust
-// From builtins_tests.rs
-#[test]
-fn all_builtins_have_required_tokens() {
-    for &(id, _) in builtins::builtin_names() {
-        let theme = builtins::load_by_name(id).expect("loads");
-        for &token in REQUIRED_TOKENS {
-            assert!(
-                theme.has_token(token),
-                "theme '{id}' missing required token: {token}"
-            );
-        }
-    }
-}
-```
+Integration tests in [`tests/builtins_tests.rs`](https://github.com/hyperb1iss/opaline/blob/main/tests/builtins_tests.rs) load every builtin and check for each required token, style, and gradient. Nothing checks a theme loaded at runtime: names it leaves out fall back to neutral gray or an empty style.
 
 ## Adding Tokens to Your Theme
 
-If you're creating a custom theme, you don't need to satisfy the full contract; it's only enforced for builtins. However, following the contract ensures your theme works with any Opaline-powered app. Domain-specific semantics such as git status colors, diff colors, and mode indicators should be derived by the consuming app instead of being treated as core contract names.
+A custom theme that covers the full contract works in any Opaline-powered app. [Validation](../guide/custom-themes#validation) shows how to list what yours is missing. Git status colors, diff colors, and mode indicators are left to the consuming app, which can [derive them](../guide/derivation).
 
 Use the [custom themes template](../guide/custom-themes) as a starting point.

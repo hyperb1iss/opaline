@@ -4,7 +4,7 @@ Tokens are the **semantic layer** between raw palette colors and composed styles
 
 ## Token Namespaces
 
-Opaline's core token contract defines 28 tokens across 6 namespaces:
+Opaline's core token contract defines 28 tokens in 6 groups:
 
 ### Text
 
@@ -27,7 +27,9 @@ Opaline's core token contract defines 28 tokens across 6 namespaces:
 | `bg.active`    | Active or pressed element background                       |
 | `bg.selection` | Selection background                                       |
 
-The `bg.*` tokens form a layering ladder. `bg.base` is the surface everything else sits on, and `bg.highlight`, `bg.elevated`, and `bg.active` step progressively toward the text color so each layer reads as closer to the viewer. `bg.panel` is one step away from `bg.base` in whichever direction the source palette prefers: SilkCircuit and Rose Pine raise panels slightly lighter, while Catppuccin and Kanagawa recess them slightly darker, matching how those palettes treat sidebars upstream.
+`bg.base` always equals the source theme's editor background, so an app that paints with it sits flush in a terminal running the same theme.
+
+The other surfaces are relative to it. `bg.panel` is one step away in whichever direction the source prefers: Rose Pine and Gruvbox raise panels toward the text, while Catppuccin, Tokyo Night, and SilkCircuit recess them. `bg.highlight` is the row under the cursor, and it stays distinct from the canvas, a panel, and a popup, so one color works in all three. The two Solarized themes are the exception, because Solarized only defines two background tones.
 
 ### Accent
 
@@ -78,9 +80,7 @@ let color = theme.color("accent.primary");
 let color = theme.try_color("accent.primary");
 
 // Check existence
-if theme.has_token("accent.primary") {
-    // ...
-}
+assert!(theme.has_token("accent.primary"));
 
 // List all token names
 let names = theme.token_names();
@@ -91,8 +91,10 @@ let names = theme.token_names();
 Use the `names` module for autocomplete-friendly constants instead of raw strings:
 
 ```rust
-use opaline::names::{tokens, styles, gradients};
+use opaline::Theme;
+use opaline::names::{gradients, styles, tokens};
 
+let theme = Theme::default();
 let accent = theme.color(tokens::ACCENT_PRIMARY);
 let bg = theme.color(tokens::BG_BASE);
 let kw = theme.style(styles::KEYWORD);
@@ -103,11 +105,11 @@ All 28 required tokens, 14 required styles, and 5 required gradients have corres
 
 ## App-Specific Tokens
 
-Git status colors, diff colors, mode indicators, file path/hash colors, and similar domain-specific semantics are intentionally **not** part of Opaline's core contract. Consumer apps should derive those from the generic token set with `register_default_token()` / `register_default_style()`.
+Git status colors, diff colors, mode indicators, file path/hash colors, and similar domain-specific semantics are intentionally **not** part of Opaline's core contract. Consumer apps should derive those from the generic token set with `register_default_token()` / `register_default_style()`. [App-Level Derivation](./derivation) shows how.
 
 ## Token Resolution
 
-Tokens resolve through the palette. A token value is a palette key:
+A token's value is usually a palette name:
 
 ```toml
 [palette]
@@ -117,7 +119,7 @@ electric_purple = "#e135ff"
 "accent.primary" = "electric_purple"  # → OpalineColor(225, 53, 255)
 ```
 
-Tokens can also reference other tokens (transitive resolution):
+It can also be a hex value, or another token:
 
 ```toml
 [tokens]
