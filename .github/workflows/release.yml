@@ -23,7 +23,17 @@ on:
         default: false
 
 jobs:
+  # SilkCircuit is developed in its own repo. Don't publish stale copies.
+  silkcircuit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/sync_silkcircuit.py --check
+
   release:
+    needs: silkcircuit
     uses: hyperb1iss/shared-workflows/.github/workflows/rust-release.yml@main
     with:
       version: ${{ inputs.version }}

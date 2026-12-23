@@ -58,6 +58,8 @@ tests/
   docs_tests.rs       # Docs pages are doctested and list every builtin
   theme_tests.rs      # register_default_token / register_default_style semantics
   theme_selector_tests.rs # Widget key handling, filter, Esc restore
+scripts/
+  sync_silkcircuit.py # Copies SilkCircuit's released palette into its five themes
 docs/                 # VitePress documentation site (SilkCircuit OKLCH theme)
 ```
 
@@ -149,3 +151,7 @@ Drop a `.toml` file in `src/builtins/`. It's auto-discovered at compile time.
 Use underscores in filenames (e.g. `rose_pine.toml` → id: `rose-pine`).
 Must pass all contract tests (tokens, styles, gradients). Add its canvas to
 `CANVASES` in `tests/builtins_tests.rs` and its id to `docs/themes/community.md`.
+
+The SilkCircuit palettes are copies of the latest SilkCircuit release. Update
+them with `just silkcircuit` instead of editing the hex values. The Release
+workflow runs the same script with `--check` and stops when they differ.
