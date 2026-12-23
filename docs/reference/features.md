@@ -4,7 +4,7 @@ Every adapter and optional API sits behind a Cargo feature, so you only compile 
 
 ## Default Features
 
-These are enabled by default with `opaline = "0.4"`:
+These are enabled by default with `opaline = "0.5"`:
 
 | Feature          | Description                                                                    | Dependencies                |
 | ---------------- | ------------------------------------------------------------------------------ | --------------------------- |
@@ -36,22 +36,22 @@ Pick the line that matches your app:
 ```toml
 [dependencies]
 # Ratatui app: the defaults
-opaline = "0.4"
+opaline = "0.5"
 
 # Ratatui app with the theme picker, listing the user's own themes too
-opaline = { version = "0.4", features = ["widgets", "discovery"] }
+opaline = { version = "0.5", features = ["widgets", "discovery"] }
 
 # Command-line tool, no Ratatui types
-opaline = { version = "0.4", default-features = false, features = ["builtin-themes", "gradients", "cli"] }
+opaline = { version = "0.5", default-features = false, features = ["builtin-themes", "gradients", "cli"] }
 
 # GUI app
-opaline = { version = "0.4", default-features = false, features = ["builtin-themes", "egui"] }
+opaline = { version = "0.5", default-features = false, features = ["builtin-themes", "egui"] }
 
 # CSS for a web frontend
-opaline = { version = "0.4", default-features = false, features = ["builtin-themes", "gradients", "css"] }
+opaline = { version = "0.5", default-features = false, features = ["builtin-themes", "gradients", "css"] }
 
 # Core only: bring your own TOML
-opaline = { version = "0.4", default-features = false }
+opaline = { version = "0.5", default-features = false }
 ```
 
 Adding features without `default-features = false` keeps the Ratatui types in your build.

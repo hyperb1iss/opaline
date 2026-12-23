@@ -91,7 +91,7 @@ Add opaline to your `Cargo.toml`. The ratatui adapter targets ratatui 0.30:
 
 ```toml
 [dependencies]
-opaline = "0.4"
+opaline = "0.5"
 ratatui = "0.30"
 ```
 

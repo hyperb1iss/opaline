@@ -4,7 +4,7 @@ The `syntect` feature bridges Opaline themes into the [syntect](https://crates.i
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["syntect"] }
+opaline = { version = "0.5", features = ["syntect"] }
 syntect = "5"
 ```
 

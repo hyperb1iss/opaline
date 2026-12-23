@@ -4,7 +4,7 @@ The `egui` feature maps Opaline themes onto [egui](https://www.egui.rs/)'s `Visu
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["egui"] }
+opaline = { version = "0.5", features = ["egui"] }
 ```
 
 ## Color Conversion

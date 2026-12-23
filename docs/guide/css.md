@@ -4,7 +4,7 @@ The `css` feature generates CSS custom properties and classes from Opaline theme
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["css"] }
+opaline = { version = "0.5", features = ["css"] }
 ```
 
 ## CSS Custom Properties

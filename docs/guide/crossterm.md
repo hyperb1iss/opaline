@@ -4,7 +4,7 @@ The `crossterm` feature enables direct terminal styling via [crossterm](https://
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["crossterm"] }
+opaline = { version = "0.5", features = ["crossterm"] }
 ```
 
 ## From Impls

@@ -8,7 +8,7 @@ The widget requires the `widgets` feature:
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["widgets"] }
+opaline = { version = "0.5", features = ["widgets"] }
 ```
 
 This enables `global-state`, `builtin-themes`, and the `ratatui` adapter automatically, and pulls in full `ratatui` (with crossterm) rather than just `ratatui-core`.

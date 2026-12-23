@@ -4,7 +4,7 @@ The `iced` feature maps Opaline themes onto [iced](https://iced.rs/)'s `Palette`
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["iced"] }
+opaline = { version = "0.5", features = ["iced"] }
 ```
 
 ## Color Conversion

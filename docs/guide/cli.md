@@ -4,7 +4,7 @@ The `cli` feature enables integration with the [`colored`](https://crates.io/cra
 
 ```toml
 [dependencies]
-opaline = { version = "0.4", features = ["cli"] }
+opaline = { version = "0.5", features = ["cli"] }
 ```
 
 ## ThemeCliExt
