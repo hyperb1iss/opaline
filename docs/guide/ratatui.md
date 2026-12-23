@@ -64,6 +64,18 @@ let block = Block::bordered()
 let canvas = Style::default().bg(theme.color("bg.base").into());
 ```
 
+A block's title takes the border's color unless you style it. Inactive borders are faint in many themes, so give the title a text color of its own:
+
+```rust
+use ratatui::widgets::Block;
+
+let theme = opaline::Theme::default();
+let block = Block::bordered()
+    .title(" History ")
+    .title_style(theme.style("muted"))
+    .border_style(theme.style("unfocused_border"));
+```
+
 ## Styled Trait
 
 `OpalineStyle` implements Ratatui's `Styled` trait, so the `Stylize` shorthands work on a theme style and give you a Ratatui `Style`:

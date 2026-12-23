@@ -56,6 +56,8 @@ The other surfaces are relative to it. `bg.panel` is one step away in whichever 
 | `border.focused`   | Focused panel border   |
 | `border.unfocused` | Unfocused panel border |
 
+Keep `border.unfocused` for lines. Many themes make it barely lighter than the background so that inactive panels recede, which leaves text in that color close to invisible. Use `text.muted` or `text.dim` for quiet text.
+
 ### Code
 
 | Token              | Purpose           |
