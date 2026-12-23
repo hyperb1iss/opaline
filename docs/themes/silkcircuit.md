@@ -46,14 +46,14 @@ assert!(dawn.is_light());
 
 The family recesses its secondary panes and raises its popups:
 
-| Token          | SilkCircuit color | Reads as                 |
-| -------------- | ----------------- | ------------------------ |
-| `bg.code`      | `bg_darker`       | Deepest: code blocks     |
-| `bg.panel`     | `bg_dark`         | Sidebars and status bars |
-| `bg.base`      | `bg`              | The canvas               |
-| `bg.elevated`  | `bg_float`        | Popups                   |
-| `bg.highlight` | `bg_statusline`   | Hovered rows             |
-| `bg.active`    | `divider`         | Pressed or active rows   |
-| `bg.selection` | `selection`       | Selected text            |
+| Token          | SilkCircuit color     | Reads as                 |
+| -------------- | --------------------- | ------------------------ |
+| `bg.code`      | `bg_darker`           | Deepest: code blocks     |
+| `bg.panel`     | `bg_dark`             | Sidebars and status bars |
+| `bg.base`      | `bg`                  | The canvas               |
+| `bg.elevated`  | `bg_float`            | Popups                   |
+| `bg.highlight` | `selection_highlight` | The row under the cursor |
+| `bg.active`    | `divider`             | Pressed or active rows   |
+| `bg.selection` | `selection`           | Selected text            |
 
 Accents keep one job each across all five variants: purple is importance, cyan is interaction, coral is a value, green, yellow, and red are status.

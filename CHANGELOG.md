@@ -3,6 +3,20 @@
 Notable changes, newest first. Releases before 0.5.0 are described in the
 [GitHub releases](https://github.com/hyperb1iss/opaline/releases).
 
+## 0.5.1
+
+### Fixed
+
+- **Selected rows are easy to see again.** 0.5.0 took `bg.highlight` from each
+  editor's cursor line, which is faint because the text cursor sits in it. A
+  list has only the row, and in most SilkCircuit variants it nearly vanished.
+  `bg.highlight` now uses a stronger color from the same theme in all five
+  SilkCircuits, Ayu Dark and Light, both Everforests, GitHub Dark Dimmed, both
+  One themes, all three Rose Pines, and Tokyo Night Storm.
+- **SilkCircuit selections match SilkCircuit 2.3**: indigo in the dark variants
+  and aqua in Dawn, instead of gray. Every text and code color clears 4.5:1 on
+  a selection, where muted text sat at 3:1 in Neon.
+
 ## 0.5.0
 
 Colors change in most builtin themes, so an app that upgrades will look

@@ -277,6 +277,39 @@ fn every_canvas_matches_upstream() {
     }
 }
 
+/// How different two colors look: distance in `OKLab`, times 100. Contrast
+/// ratios only measure lightness, and a dark theme can mark a row with
+/// saturation instead. Around 2 is the smallest step most people notice.
+fn visible_difference(first: OpalineColor, second: OpalineColor) -> f32 {
+    const LINEAR_TO_CONES: [[f32; 3]; 3] = [
+        [0.412_22, 0.536_33, 0.051_45],
+        [0.211_90, 0.680_70, 0.107_40],
+        [0.088_30, 0.281_72, 0.629_98],
+    ];
+    const CONES_TO_LAB: [[f32; 3]; 3] = [
+        [0.210_45, 0.793_62, -0.004_07],
+        [1.978_00, -2.428_59, 0.450_59],
+        [0.025_90, 0.782_77, -0.808_68],
+    ];
+    fn dot(row: [f32; 3], column: [f32; 3]) -> f32 {
+        row.iter().zip(column).map(|(x, y)| x * y).sum()
+    }
+    fn oklab(color: OpalineColor) -> [f32; 3] {
+        let linear = [color.r, color.g, color.b].map(|channel| {
+            let encoded = f32::from(channel) / 255.0;
+            if encoded <= 0.040_45 {
+                encoded / 12.92
+            } else {
+                ((encoded + 0.055) / 1.055).powf(2.4)
+            }
+        });
+        let cones = LINEAR_TO_CONES.map(|row| dot(row, linear).cbrt());
+        CONES_TO_LAB.map(|row| dot(row, cones))
+    }
+    let steps = oklab(first).into_iter().zip(oklab(second));
+    steps.map(|(x, y)| (x - y).powi(2)).sum::<f32>().sqrt() * 100.0
+}
+
 #[test]
 fn highlighted_rows_stand_out_on_every_surface() {
     // Solarized defines two background tones in total, so one of them has to
@@ -285,10 +318,33 @@ fn highlighted_rows_stand_out_on_every_surface() {
     for &(id, _) in builtins::builtin_names() {
         let theme = builtins::load_by_name(id).expect("loads");
         let highlight = theme.color("bg.highlight");
-        assert_ne!(highlight, theme.color("bg.base"), "{id} bg.base");
-        if !two_tone.contains(&id) {
-            assert_ne!(highlight, theme.color("bg.panel"), "{id} bg.panel");
-            assert_ne!(highlight, theme.color("bg.elevated"), "{id} bg.elevated");
+        for (surface, floor) in [("bg.base", 3.5), ("bg.panel", 1.5), ("bg.elevated", 1.5)] {
+            if surface != "bg.base" && two_tone.contains(&id) {
+                continue;
+            }
+            let difference = visible_difference(highlight, theme.color(surface));
+            assert!(
+                difference >= floor,
+                "{id}: a highlighted row is {difference:.1} from {surface}, under {floor}"
+            );
+        }
+    }
+}
+
+#[test]
+fn silkcircuit_text_stays_readable_on_marked_rows() {
+    let family = builtins::builtin_names()
+        .iter()
+        .filter(|(id, _)| id.starts_with("silkcircuit"));
+    for &(id, _) in family {
+        let theme = builtins::load_by_name(id).expect("loads");
+        for surface in ["bg.highlight", "bg.selection"] {
+            for &token in tokens::ALL {
+                if token.starts_with("text.") || token.starts_with("code.") {
+                    let ratio = theme.color(token).contrast_ratio(theme.color(surface));
+                    assert!(ratio >= 4.5, "{id} {token} on {surface}: {ratio:.2}");
+                }
+            }
         }
     }
 }

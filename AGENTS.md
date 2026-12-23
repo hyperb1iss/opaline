@@ -134,7 +134,8 @@ Plus 14 required styles, 5 required gradients, enforced by contract tests.
 
 `bg.base` must equal the upstream theme's editor background. Every builtin's
 canvas is pinned in `tests/builtins_tests.rs`, along with three invariants:
-`bg.highlight` differs from the canvas, panel, and popup surfaces; the four
+`bg.highlight` is visibly different from the canvas, panel, and popup surfaces
+(measured in OKLab, because an unequal pair can still look the same); the four
 `text.*` steps never gain contrast as they recede; and the `keyword` style uses
 `code.keyword`. Credit the source and any deliberate deviation in
 `docs/themes/community.md`.
