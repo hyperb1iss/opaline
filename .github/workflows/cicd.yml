@@ -12,6 +12,12 @@ jobs:
   # ── CI ─────────────────────────────────────────────────────────
   ci:
     uses: hyperb1iss/shared-workflows/.github/workflows/rust-ci.yml@main
+    with:
+      # Every docs page is a doctest, so a prose-only change has to run them.
+      change-filters: |
+        docs:
+          - 'docs/**'
+          - 'README.md'
     permissions:
       contents: read
       pull-requests: read
@@ -41,6 +47,24 @@ jobs:
         with:
           key: msrv-${{ matrix.toolchain }}
       - run: cargo +${{ matrix.toolchain }} check --locked --features ${{ matrix.features }}
+
+  # ── Feature combinations ───────────────────────────────────────
+  # The main job builds all features together, which hides a module that
+  # needs a feature it doesn't ask for.
+  features:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-hack
+      - run: cargo hack check --locked --feature-powerset --depth 2
+        env:
+          RUSTFLAGS: -D warnings
 
   # ── Publish to crates.io ───────────────────────────────────────
   publish:
