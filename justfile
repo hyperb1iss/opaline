@@ -51,6 +51,12 @@ doc:
 demo:
     cargo run --example theme-showcase
 
+# ── Themes ────────────────────────────────────────────────────
+
+# Update the SilkCircuit themes to the latest SilkCircuit release
+silkcircuit *args:
+    python3 scripts/sync_silkcircuit.py {{ args }}
+
 # ── Security ──────────────────────────────────────────────────
 
 # Run cargo-deny supply-chain audit
