@@ -46,6 +46,25 @@ fn main() -> Result<(), ColorParseError> {
 }
 ```
 
+### `ColorDepth`
+
+What the ratatui, crossterm, `colored`, and owo-colors adapters convert colors to. See [Terminal Colors](../guide/terminal-colors.md).
+
+```rust
+use opaline::{ColorDepth, OpalineColor, TerminalColor, color_depth, set_color_depth};
+
+set_color_depth(ColorDepth::detect()); // whole process; TrueColor until you call it
+let depth: ColorDepth = color_depth();
+
+// Detection with your own variables
+let depth = ColorDepth::from_env(|name| (name == "TERM").then(|| "xterm-256color".into()));
+assert_eq!(depth, ColorDepth::Ansi256);
+
+// One color, without touching the setting
+let red = OpalineColor::new(255, 99, 99).at_depth(ColorDepth::Ansi16);
+assert_eq!(red, TerminalColor::Ansi(9));
+```
+
 ### `OpalineStyle`
 
 Optional `fg` and `bg` colors plus nine boolean modifiers. The struct is `#[non_exhaustive]`, so build it with methods.

@@ -87,7 +87,7 @@ if let Some(gradient) = theme.get_gradient("primary") {
 Paste this into `src/main.rs` and `cargo run`. Press `t` for the next theme and `q` to quit.
 
 ```rust no_run
-use opaline::{Theme, list_available_themes};
+use opaline::{ColorDepth, Theme, list_available_themes};
 use ratatui::Frame;
 use ratatui::crossterm::event::{self, Event, KeyCode};
 use ratatui::style::Style;
@@ -95,6 +95,9 @@ use ratatui::text::{Line, Text};
 use ratatui::widgets::{Block, Paragraph};
 
 fn main() -> std::io::Result<()> {
+    // Fit terminals without 24-bit color
+    opaline::set_color_depth(ColorDepth::detect());
+
     let themes = list_available_themes();
     let mut index = 0;
     let mut theme = themes[index].load().unwrap_or_default();

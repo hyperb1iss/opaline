@@ -14,6 +14,7 @@ src/
   gradient.rs         # Gradient (multi-stop) + at(t) + generate(n) + try_new()
   error.rs            # OpalineError enum (thiserror)
   schema.rs           # ThemeFile, ThemeMeta, ThemeVariant, StyleDef (serde)
+  terminal.rs         # ColorDepth detection + process-wide depth, 256/16-color mapping
   resolver.rs         # Strict palette → token → style resolution with cycle detection
   loader.rs           # load_from_file(impl AsRef<Path>), load_from_str()
   theme.rs            # Theme struct + accessors + ThemeBuilder + global state
@@ -41,6 +42,9 @@ tests/
   color_tests.rs      # Hex parsing, lerp, Display, FromStr
   style_tests.rs      # Builder, merge, all 9 modifiers, serde round-trip
   gradient_tests.rs   # Interpolation, generate, edge cases
+  terminal_tests.rs   # Color depth detection, 256/16-color mapping, theme readability
+  color_depth_tests.rs # The process-wide depth across all four terminal adapters
+  cli_tests.rs        # colored adapter: colors, styles, argument order
   resolver_tests.rs   # Pipeline, cycle detection, strict error paths
   loader_tests.rs     # TOML loading, error paths
   builtins_tests.rs   # Theme validation, token/style/gradient contracts (39 themes)
@@ -89,6 +93,7 @@ cd docs && pnpm build                     # Build docs for deployment
 ## Key Types
 
 - `OpalineColor` — RGB color with hex, tuple, array, u32 conversions + lerp + darken/lighten/desaturate + contrast_ratio/ensure_contrast; `terminal_default(fallback)` leaves it to the terminal (`terminal(...)` in TOML)
+- `ColorDepth` / `TerminalColor`: what the terminal can show. The ratatui, crossterm, cli, and owo-colors adapters convert through `at_depth(color_depth())`
 - `OpalineStyle` — Composed style (fg, bg, 9 modifiers) with builder pattern, `#[non_exhaustive]`
 - `Gradient` — Multi-stop color interpolation (new() panics, try_new() returns Result)
 - `Theme` — Fully resolved theme with `color()`, `style()`, `gradient()` + strict `try_*` variants; ratatui `span()`, `line()`, `text()`, `gradient_text()` (no trait import needed)

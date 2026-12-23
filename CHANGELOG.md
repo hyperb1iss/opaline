@@ -47,13 +47,18 @@ different. Nothing in the token contract was added, renamed, or removed.
   "TOML parse error".
 - Minimum Rust is 1.88, which the default features already needed. The `egui`
   feature needs 1.95.
-- Dependencies: egui 0.38, toml 1, dirs 7.
+- Dependencies: egui 0.38, toml 1, dirs 7, colored 3.1.
 
 ### Added
 
 - `OpalineColor::contrast_ratio()`, `ensure_contrast()`, and `luminance()`.
 - `Theme::missing_tokens()` and `missing_styles()`, plus an `ALL` list in each
   `opaline::names` module, for catching names a theme can't resolve.
+- **Color depth.** Call `opaline::set_color_depth(ColorDepth::detect())` at
+  startup and the four terminal adapters fit 256-color, 16-color, and
+  `NO_COLOR` terminals, gradients included. Without it they emit 24-bit color,
+  as before, except that `colored` output gets 256 colors where it used to drop
+  to 16 for lack of `COLORTERM`.
 - **`terminal(...)` colors.** `"bg.base" = "terminal(bg0)"` leaves the
   background to the terminal, so a transparent window stays transparent, and
   uses `bg0` where a real color is needed. In code it is

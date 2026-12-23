@@ -9,17 +9,48 @@ use crate::color::OpalineColor;
 #[cfg(feature = "gradients")]
 use crate::gradient::Gradient;
 use crate::style::OpalineStyle;
+use crate::terminal::{ColorDepth, TerminalColor, color_depth, promises_truecolor};
 use crate::theme::Theme;
 #[cfg(feature = "gradients")]
 use unicode_segmentation::UnicodeSegmentation;
 
+const ANSI: [Color; 16] = [
+    Color::Black,
+    Color::Red,
+    Color::Green,
+    Color::Yellow,
+    Color::Blue,
+    Color::Magenta,
+    Color::Cyan,
+    Color::White,
+    Color::BrightBlack,
+    Color::BrightRed,
+    Color::BrightGreen,
+    Color::BrightYellow,
+    Color::BrightBlue,
+    Color::BrightMagenta,
+    Color::BrightCyan,
+    Color::BrightWhite,
+];
+
 /// The `colored` equivalent, or `None` to leave the terminal's default alone.
 fn ansi(color: OpalineColor) -> Option<Color> {
-    (!color.is_terminal_default()).then_some(Color::TrueColor {
-        r: color.r,
-        g: color.g,
-        b: color.b,
-    })
+    let depth = match color_depth() {
+        // `colored` reads COLORTERM itself, and without it rounds 24-bit color
+        // to the nearest of 16. A 256-color code gets through and is closer.
+        ColorDepth::TrueColor
+            if !std::env::var("COLORTERM").is_ok_and(|value| promises_truecolor(&value)) =>
+        {
+            ColorDepth::Ansi256
+        }
+        depth => depth,
+    };
+    match color.at_depth(depth) {
+        TerminalColor::Default => None,
+        TerminalColor::Ansi(n) => Some(ANSI[usize::from(n % 16)]),
+        TerminalColor::Indexed(n) => Some(Color::AnsiColor(n)),
+        TerminalColor::Rgb(r, g, b) => Some(Color::TrueColor { r, g, b }),
+    }
 }
 
 // ── String coloring ─────────────────────────────────────────────────────
@@ -89,6 +120,9 @@ impl<S: AsRef<str>> ColoredExt for S {
 /// Convenience methods on `Theme` for direct CLI colored output.
 pub trait ThemeCliExt {
     /// Get a token color as an RGB tuple for use with `.truecolor()`.
+    ///
+    /// These are the raw channels: they ignore the color depth and a terminal
+    /// default. [`cli_colored()`](Self::cli_colored) follows both.
     fn cli_rgb(&self, token: &str) -> (u8, u8, u8);
 
     /// Apply a token color as foreground on text.

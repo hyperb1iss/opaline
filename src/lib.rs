@@ -50,6 +50,7 @@ pub mod gradient;
 pub mod loader;
 pub mod resolver;
 pub mod schema;
+pub mod terminal;
 pub mod theme;
 
 pub mod adapters;
@@ -75,6 +76,7 @@ pub use error::OpalineError;
 pub use loader::{load_from_file, load_from_str};
 pub use schema::{StyleDef, ThemeFile, ThemeMeta, ThemeVariant};
 pub use style::OpalineStyle;
+pub use terminal::{ColorDepth, TerminalColor, color_depth, set_color_depth};
 pub use theme::{Theme, ThemeBuilder};
 
 // Gradients

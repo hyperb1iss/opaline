@@ -10,10 +10,11 @@
 //! println!("{}", "hello".style(theme.owo_style("keyword")));
 //! ```
 
-use owo_colors::Style;
+use owo_colors::{AnsiColors, DynColors, Style};
 
 use crate::color::OpalineColor;
 use crate::style::OpalineStyle;
+use crate::terminal::{TerminalColor, color_depth};
 use crate::theme::Theme;
 #[cfg(feature = "gradients")]
 use unicode_segmentation::UnicodeSegmentation;
@@ -34,20 +35,41 @@ impl From<&OpalineStyle> for Style {
     }
 }
 
-fn with_fg(style: Style, c: OpalineColor) -> Style {
-    if c.is_terminal_default() {
-        style
-    } else {
-        style.truecolor(c.r, c.g, c.b)
+const ANSI: [AnsiColors; 16] = [
+    AnsiColors::Black,
+    AnsiColors::Red,
+    AnsiColors::Green,
+    AnsiColors::Yellow,
+    AnsiColors::Blue,
+    AnsiColors::Magenta,
+    AnsiColors::Cyan,
+    AnsiColors::White,
+    AnsiColors::BrightBlack,
+    AnsiColors::BrightRed,
+    AnsiColors::BrightGreen,
+    AnsiColors::BrightYellow,
+    AnsiColors::BrightBlue,
+    AnsiColors::BrightMagenta,
+    AnsiColors::BrightCyan,
+    AnsiColors::BrightWhite,
+];
+
+/// The owo-colors equivalent, or `None` to leave the terminal's default alone.
+fn ansi(c: OpalineColor) -> Option<DynColors> {
+    match c.at_depth(color_depth()) {
+        TerminalColor::Default => None,
+        TerminalColor::Ansi(n) => Some(DynColors::Ansi(ANSI[usize::from(n % 16)])),
+        TerminalColor::Indexed(n) => Some(DynColors::Xterm(n.into())),
+        TerminalColor::Rgb(r, g, b) => Some(DynColors::Rgb(r, g, b)),
     }
 }
 
+fn with_fg(style: Style, c: OpalineColor) -> Style {
+    ansi(c).map_or(style, |color| style.color(color))
+}
+
 fn with_bg(style: Style, c: OpalineColor) -> Style {
-    if c.is_terminal_default() {
-        style
-    } else {
-        style.on_truecolor(c.r, c.g, c.b)
-    }
+    ansi(c).map_or(style, |color| style.on_color(color))
 }
 
 fn build_owo_style(s: &OpalineStyle) -> Style {
@@ -141,7 +163,7 @@ pub fn gradient_string(text: &str, gradient: &crate::gradient::Gradient) -> Stri
     let mut result = String::with_capacity(text.len() * 20);
 
     for (grapheme, color) in graphemes.into_iter().zip(colors) {
-        let _ = write!(result, "{}", grapheme.truecolor(color.r, color.g, color.b));
+        let _ = write!(result, "{}", grapheme.style(with_fg(Style::new(), color)));
     }
 
     result

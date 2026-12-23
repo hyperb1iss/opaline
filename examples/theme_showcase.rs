@@ -93,6 +93,7 @@ impl App {
 // ── Entrypoint ───────────────────────────────────────────────────────────────
 
 fn main() -> io::Result<()> {
+    opaline::set_color_depth(opaline::ColorDepth::detect());
     let mut terminal = ratatui::init();
     let result = run(&mut terminal);
     ratatui::restore();
