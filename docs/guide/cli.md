@@ -19,7 +19,7 @@ let rgb = theme.cli_rgb("accent.primary");
 println!("{rgb:?}");
 
 // Apply a token color to a string
-let colored_text = theme.cli_colored("important text", "accent.primary");
+let colored_text = theme.cli_colored("accent.primary", "important text");
 println!("{colored_text}");
 ```
 
@@ -46,7 +46,7 @@ With `cli` + `gradients`:
 use opaline::{Theme, ThemeCliExt};
 
 let theme = Theme::default();
-let rainbow = theme.cli_gradient("Gradient text in the terminal!", "aurora");
+let rainbow = theme.cli_gradient("aurora", "Gradient text in the terminal!");
 println!("{rainbow}");
 ```
 

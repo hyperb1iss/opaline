@@ -323,8 +323,8 @@ let theme = Theme::default();
 
 // ThemeCliExt, on Theme
 let rgb: (u8, u8, u8) = theme.cli_rgb("accent.primary");
-println!("{}", theme.cli_colored("text", "accent.primary"));
-println!("{}", theme.cli_gradient("text", "aurora"));
+println!("{}", theme.cli_colored("accent.primary", "text"));
+println!("{}", theme.cli_gradient("aurora", "text"));
 
 // ColoredExt, on strings
 println!("{}", "text".theme_fg(theme.color("success")));

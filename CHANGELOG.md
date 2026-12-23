@@ -35,6 +35,9 @@ different. Nothing in the token contract was added, renamed, or removed.
   `rose-pine`, and `my_theme.toml` is listed as `my-theme`, where it used to be
   `my_theme`. Loading by name accepts both spellings. If your app builds a file
   path from `ThemeInfo::name`, use `ThemeInfo::path` or `load()` instead.
+- **`cli_colored()` and `cli_gradient()` take the name first**, like every other
+  method on `Theme`: `theme.cli_colored("accent.primary", "text")`. Both
+  arguments are strings, so the compiler won't flag a call in the old order.
 - `ThemeSelector` moves with `Ctrl+P` and `Ctrl+N` as well as the arrows.
 - `OpalineError` is `#[non_exhaustive]`, and parse errors no longer repeat
   "TOML parse error".

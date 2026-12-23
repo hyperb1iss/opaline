@@ -83,11 +83,11 @@ pub trait ThemeCliExt {
     fn cli_rgb(&self, token: &str) -> (u8, u8, u8);
 
     /// Apply a token color as foreground on text.
-    fn cli_colored(&self, text: &str, token: &str) -> ColoredString;
+    fn cli_colored(&self, token: &str, text: &str) -> ColoredString;
 
     /// Apply a named gradient across a string, returning ANSI-escaped output.
     #[cfg(feature = "gradients")]
-    fn cli_gradient(&self, text: &str, gradient_name: &str) -> String;
+    fn cli_gradient(&self, gradient_name: &str, text: &str) -> String;
 }
 
 impl ThemeCliExt for Theme {
@@ -95,13 +95,13 @@ impl ThemeCliExt for Theme {
         self.color(token).into()
     }
 
-    fn cli_colored(&self, text: &str, token: &str) -> ColoredString {
+    fn cli_colored(&self, token: &str, text: &str) -> ColoredString {
         let color = self.color(token);
         text.truecolor(color.r, color.g, color.b)
     }
 
     #[cfg(feature = "gradients")]
-    fn cli_gradient(&self, text: &str, gradient_name: &str) -> String {
+    fn cli_gradient(&self, gradient_name: &str, text: &str) -> String {
         if let Some(gradient) = self.get_gradient(gradient_name) {
             gradient_string(text, gradient)
         } else {
