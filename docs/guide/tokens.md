@@ -20,7 +20,7 @@ Opaline's core token contract defines 28 tokens in 6 groups:
 | Token          | Purpose                                                    |
 | -------------- | ---------------------------------------------------------- |
 | `bg.base`      | Main canvas: the color an app paints the whole screen with |
-| `bg.highlight` | Highlighted or hovered line background                     |
+| `bg.highlight` | The row under the cursor, or a hovered row                 |
 | `bg.panel`     | Sidebars, secondary panes, status areas                    |
 | `bg.code`      | Code block background                                      |
 | `bg.elevated`  | Raised surfaces: popups, modals, dropdowns                 |

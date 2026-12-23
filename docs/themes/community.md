@@ -32,6 +32,7 @@ let theme = opaline::load_by_name("tokyo-night").expect("builtin theme");
 Interface tokens need more judgment, because an editor theme doesn't have a word for everything an app draws. A few choices worth knowing about:
 
 - **Popups** use a lighter surface than the canvas in dark themes, even where the source floats them darker. Highlighted rows differ from the popup and sidebar they sit on everywhere but Solarized. That is why **Dracula** highlights with its Current Line color, `#44475a`; the darker value its spec gives for opaque editors is the same shade as its popups.
+- **The row under the cursor** has to be findable on its own, because a list has no text cursor in it. An editor's cursor line can be fainter than that. Where it is, in both Ayu Dark and Light, both Everforests, GitHub Dark Dimmed, both One themes, all three Rose Pines, and Tokyo Night Storm, `bg.highlight` takes the source's next surface up or its selection color.
 - **Nord** uses `nord1` for panels and popups and `nord2` for the current row, as its documentation describes.
 - **Solarized** has two background tones in total, so every surface above the canvas shares one. Its emphasized tone is `text.primary` and its body tone is `text.secondary`, which keeps the four text steps in order.
 - **Everforest Light** darkens the upstream accents and grays to be readable on its cream background. Accents land between 3.3:1 and 4.3:1, where the originals sit between 2.1:1 and 3.1:1.
